@@ -12,7 +12,7 @@ export function BrandWordmark({ className }: { className?: string }) {
         <Sparkles className="h-4 w-4" aria-hidden="true" />
       </span>
       <span className="text-base font-extrabold tracking-tight text-[#EEF6FA]">
-        Wibu <span className="font-serif-accent font-normal text-[#67E8F9]">Never</span> Die
+        Anime <span className="font-serif-accent font-normal text-[#67E8F9]">Sub</span>
       </span>
     </div>
   )

@@ -1,0 +1,411 @@
+﻿@startuml "Anime Sub - Architecture & Class Diagram"
+
+' ==============================================================================
+' UML Class Diagram: Anime Sub (User Authentication Architecture)
+' Standard: UML 2.x
+' Target Codebase: FE_Web_Project (React 19 + TypeScript + Zustand + React Router)
+' ==============================================================================
+
+skinparam backgroundColor #0A1017
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam dpi 300
+
+skinparam package {
+    BackgroundColor #0F1823
+    BorderColor #1B2938
+    FontColor #67E8F9
+    FontStyle bold
+    FontSize 13
+}
+
+skinparam class {
+    BackgroundColor #0D1520
+    BorderColor #38BDF8
+    FontColor #EEF6FA
+    HeaderBackgroundColor #162230
+    AttributeFontColor #CBD5E1
+    AttributeFontSize 11
+    MethodFontColor #CBD5E1
+    MethodFontSize 11
+    StereotypeFontColor #67E8F9
+    StereotypeFontSize 10
+}
+
+skinparam interface {
+    BackgroundColor #0D1520
+    BorderColor #67E8F9
+    FontColor #EEF6FA
+    HeaderBackgroundColor #132738
+    StereotypeFontColor #38BDF8
+}
+
+skinparam arrow {
+    Color #38BDF8
+    FontColor #94A3B8
+    FontSize 10
+}
+
+' ==============================================================================
+' Package: Core Types & Domain Models (src/types/auth.ts, src/lib/utils.ts)
+' ==============================================================================
+package "Core Types & Domain Models" as DomainTypes {
+
+    enum AuthProvider <<enumeration>> {
+        credentials
+        google
+    }
+
+    interface User <<interface>> {
+        +id: string
+        +fullName: string
+        +email: string
+        +provider: AuthProvider
+    }
+
+    interface RegisterPayload <<interface>> {
+        +fullName: string
+        +email: string
+        +password: string
+    }
+
+    interface LoginPayload <<interface>> {
+        +email: string
+        +password: string
+    }
+
+    interface AuthResponse <<interface>> {
+        +user: User
+        +accessToken: string
+    }
+
+    interface ForgotPasswordResponse <<interface>> {
+        +message: string
+        +mockResetToken: string [0..1]
+    }
+
+    interface ResetPasswordPayload <<interface>> {
+        +token: string
+        +newPassword: string
+    }
+
+    interface PasswordRuleEvaluation <<interface>> {
+        +minLength: boolean
+        +hasLetter: boolean
+        +hasNumber: boolean
+        +isValid: boolean
+    }
+
+    class PasswordRuleValidator <<utility>> {
+        +{static} evaluatePasswordRules(password: string): PasswordRuleEvaluation
+        +{static} EMAIL_PATTERN: RegExp
+    }
+
+    User --> AuthProvider : uses
+    AuthResponse "1" *-- "1" User : contains
+    PasswordRuleValidator ..> PasswordRuleEvaluation : creates
+}
+
+' ==============================================================================
+' Package: Service Layer & Exception Handling (src/services/authService.ts)
+' ==============================================================================
+package "Service Layer & Persistence" as ServiceLayer {
+
+    class Error <<built-in>>
+
+    class AuthApiError <<exception>> {
+        +status: number
+        +name: string
+        +constructor(message: string, status: number = 400)
+    }
+
+    AuthApiError --|> Error
+
+    interface AuthService <<interface>> {
+        +register(payload: RegisterPayload): Promise<{ user: User }>
+        +login(payload: LoginPayload): Promise<AuthResponse>
+        +logout(accessToken?: string | null): Promise<void>
+        +requestPasswordReset(email: string): Promise<ForgotPasswordResponse>
+        +validateResetToken(token: string): Promise<boolean>
+        +resetPassword(payload: ResetPasswordPayload): Promise<void>
+        +getGoogleOAuthRedirectUrl(): string
+        +resolveOAuthCallbackToken(token: string): Promise<AuthResponse>
+        +getCurrentUser(accessToken: string): Promise<User>
+    }
+
+    interface StoredMockUser <<interface>> {
+        +passwordHash: string
+    }
+
+    StoredMockUser --|> User
+
+    interface StoredResetToken <<interface>> {
+        +email: string
+        +token: string
+        +expiresAt: number
+    }
+
+    class MockAuthService <<service>> {
+        -MOCK_USERS_STORAGE_KEY: string
+        -MOCK_RESET_TOKENS_KEY: string
+        -encodeMockSecret(raw: string): string
+        -getDefaultMockUsers(): StoredMockUser[]
+        -readMockUsers(): StoredMockUser[]
+        -writeMockUsers(users: StoredMockUser[]): void
+        -readResetTokens(): StoredResetToken[]
+        -writeResetTokens(tokens: StoredResetToken[]): void
+        -createMockJwt(user: User): string
+        -decodeMockJwt(token: string): User | null
+        +register(payload: RegisterPayload): Promise<{ user: User }>
+        +login(payload: LoginPayload): Promise<AuthResponse>
+        +logout(): Promise<void>
+        +requestPasswordReset(email: string): Promise<ForgotPasswordResponse>
+        +validateResetToken(token: string): Promise<boolean>
+        +resetPassword(payload: ResetPasswordPayload): Promise<void>
+        +getGoogleOAuthRedirectUrl(): string
+        +resolveOAuthCallbackToken(token: string): Promise<AuthResponse>
+        +getCurrentUser(accessToken: string): Promise<User>
+    }
+
+    class RestAuthService <<service>> {
+        -getApiBaseUrl(): string
+        -requestJson<T>(path: string, options: RequestInit, accessToken?: string): Promise<T>
+        +register(payload: RegisterPayload): Promise<{ user: User }>
+        +login(payload: LoginPayload): Promise<AuthResponse>
+        +logout(accessToken?: string | null): Promise<void>
+        +requestPasswordReset(email: string): Promise<ForgotPasswordResponse>
+        +validateResetToken(token: string): Promise<boolean>
+        +resetPassword(payload: ResetPasswordPayload): Promise<void>
+        +getGoogleOAuthRedirectUrl(): string
+        +resolveOAuthCallbackToken(token: string): Promise<AuthResponse>
+        +getCurrentUser(accessToken: string): Promise<User>
+    }
+
+    class AuthServiceFactory <<factory>> {
+        +{static} isMockAuthMode(): boolean
+        +{static} authService: AuthService
+    }
+
+    MockAuthService .up.|> AuthService : implements
+    RestAuthService .up.|> AuthService : implements
+
+    MockAuthService o-- StoredMockUser : persists
+    MockAuthService o-- StoredResetToken : persists
+    MockAuthService ..> AuthApiError : throws
+    RestAuthService ..> AuthApiError : throws
+
+    AuthServiceFactory --> AuthService : provides
+    AuthServiceFactory ..> MockAuthService : instantiates
+    AuthServiceFactory ..> RestAuthService : instantiates
+
+    AuthService ..> RegisterPayload : consumes
+    AuthService ..> LoginPayload : consumes
+    AuthService ..> ResetPasswordPayload : consumes
+    AuthService ..> AuthResponse : returns
+    AuthService ..> ForgotPasswordResponse : returns
+    AuthService ..> User : returns
+}
+
+' ==============================================================================
+' Package: State Management Layer (src/store/authStore.ts)
+' ==============================================================================
+package "State Management" as StateLayer {
+
+    interface AuthState <<interface>> {
+        +user: User | null
+        +accessToken: string | null
+        +isAuthenticated: boolean
+        +isHydrating: boolean
+        +setSession(user: User, accessToken: string): void
+        +clearSession(): void
+        +logout(): Promise<void>
+        +hydrateSession(): Promise<void>
+    }
+
+    class useAuthStore <<store>> {
+        -storageKey: string = "wnd-auth-session"
+        +getState(): AuthState
+        +setState(partial: Partial<AuthState>): void
+        +subscribe(listener: Function): Function
+    }
+
+    useAuthStore ..|> AuthState : implements state contract
+    AuthState "1" o-- "0..1" User : holds active profile
+    useAuthStore --> AuthService : delegates (logout, getCurrentUser)
+}
+
+' ==============================================================================
+' Package: UI Primitives & Design System (src/components/ui/auth-primitives.tsx)
+' ==============================================================================
+package "UI Presentation Primitives" as UIPrimitives {
+
+    class BrandWordmark <<component>> {
+        +render(props: { className?: string }): JSX.Element
+    }
+
+    class SplitStageAuthShell <<component>> {
+        +render(props: SplitStageAuthShellProps): JSX.Element
+    }
+
+    class AuthDivider <<component>> {
+        +render(props: { label?: string }): JSX.Element
+    }
+
+    class PrimaryCtaButton <<component>> {
+        +isLoading: boolean
+        +loadingText: string
+        +render(props: PrimaryCtaButtonProps): JSX.Element
+    }
+
+    class GoogleOAuthButton <<component>> {
+        +isLoading: boolean
+        +render(props: GoogleOAuthButtonProps): JSX.Element
+    }
+
+    class AuthTextInput <<component>> {
+        +id: string
+        +label: string
+        +error: string [0..1]
+        +rightLabelSlot: ReactNode [0..1]
+        +render(props: AuthTextInputProps): JSX.Element
+    }
+
+    class PasswordInput <<component>> {
+        -visible: boolean
+        +id: string
+        +label: string
+        +error: string [0..1]
+        +rightLabelSlot: ReactNode [0..1]
+        +render(props: PasswordInputProps): JSX.Element
+    }
+
+    class PasswordRequirementChips <<component>> {
+        +password: string
+        +render(props: { password: string, id?: string }): JSX.Element
+    }
+
+    class AuthStatusBanner <<component>> {
+        +variant: "info" | "error"
+        +message: string
+        +render(props: AuthStatusBannerProps): JSX.Element
+    }
+
+    PasswordRequirementChips ..> PasswordRuleValidator : calls evaluatePasswordRules()
+    PasswordRequirementChips ..> PasswordRuleEvaluation : renders indicators
+}
+
+' ==============================================================================
+' Package: Presentation - Routing & Views (src/App.tsx, src/pages/*)
+' ==============================================================================
+package "Presentation - Pages & Routing" as ViewsLayer {
+
+    class App <<entrypoint>> {
+        +render(): JSX.Element
+    }
+
+    class AppRoutes <<router>> {
+        +render(): JSX.Element
+    }
+
+    class ProtectedRoute <<guard>> {
+        +render(props: { children: ReactNode }): JSX.Element
+    }
+
+    class GuestRoute <<guard>> {
+        +render(props: { children: ReactNode }): JSX.Element
+    }
+
+    class LoginPage <<page>> {
+        -isGoogleLoading: boolean
+        -infoBanner: string | null
+        -errorBanner: string | null
+        +onSubmit(values: LoginPayload): Promise<void>
+        +handleGoogleSignIn(): void
+        +render(): JSX.Element
+    }
+
+    class RegisterPage <<page>> {
+        -isGoogleLoading: boolean
+        -errorBanner: string | null
+        +onSubmit(values: RegisterFormValues): Promise<void>
+        +handleGoogleSignIn(): void
+        +render(): JSX.Element
+    }
+
+    class ForgotPasswordPage <<page>> {
+        -confirmation: ForgotPasswordResponse | null
+        -errorBanner: string | null
+        +onSubmit(values: { email: string }): Promise<void>
+        +render(): JSX.Element
+    }
+
+    class ResetPasswordPage <<page>> {
+        -isTokenValid: boolean | null
+        -errorBanner: string | null
+        -token: string
+        +onSubmit(values: ResetPasswordFormValues): Promise<void>
+        +render(): JSX.Element
+    }
+
+    class OAuthCallbackPage <<page>> {
+        +render(): JSX.Element
+    }
+
+    class SessionHydratingScreen <<component>> {
+        +label: string
+        +render(): JSX.Element
+    }
+
+    class ProtectedHomePage <<page>> {
+        -handleSignOut(): Promise<void>
+        -getInitials(name: string): string
+        +render(): JSX.Element
+    }
+
+    App *-- AppRoutes
+    AppRoutes ..> ProtectedRoute : protects "/"
+    AppRoutes ..> GuestRoute : guards "/login", "/register"
+    AppRoutes --> LoginPage : routes to
+    AppRoutes --> RegisterPage : routes to
+    AppRoutes --> ForgotPasswordPage : routes to
+    AppRoutes --> ResetPasswordPage : routes to
+    AppRoutes --> OAuthCallbackPage : routes to
+    AppRoutes --> ProtectedHomePage : routes to
+
+    ProtectedRoute ..> useAuthStore : reads isAuthenticated / accessToken
+    ProtectedRoute ..> SessionHydratingScreen : displays during hydration
+    GuestRoute ..> useAuthStore : redirects if authenticated
+
+    LoginPage ..> AuthService : executes login() & getGoogleOAuthRedirectUrl()
+    LoginPage ..> useAuthStore : calls setSession()
+    LoginPage ..> SplitStageAuthShell : composes
+    LoginPage ..> PrimaryCtaButton : composes
+    LoginPage ..> GoogleOAuthButton : composes
+    LoginPage ..> AuthTextInput : composes
+    LoginPage ..> PasswordInput : composes
+
+    RegisterPage ..> AuthService : executes register()
+    RegisterPage ..> SplitStageAuthShell : composes
+    RegisterPage ..> PasswordRequirementChips : composes
+    RegisterPage ..> PasswordRuleValidator : validates input rules
+
+    ForgotPasswordPage ..> AuthService : executes requestPasswordReset()
+    ForgotPasswordPage ..> SplitStageAuthShell : composes
+
+    ResetPasswordPage ..> AuthService : executes validateResetToken() & resetPassword()
+    ResetPasswordPage ..> SplitStageAuthShell : composes
+    ResetPasswordPage ..> PasswordRequirementChips : composes
+
+    OAuthCallbackPage ..> AuthService : executes resolveOAuthCallbackToken()
+    OAuthCallbackPage ..> useAuthStore : calls setSession() / clearSession()
+    OAuthCallbackPage ..> SessionHydratingScreen : renders
+
+    ProtectedHomePage ..> useAuthStore : reads user & calls logout()
+    ProtectedHomePage ..> BrandWordmark : composes
+}
+
+@enduml

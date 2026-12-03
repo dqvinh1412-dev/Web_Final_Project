@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -94,7 +94,7 @@ export function RegisterPage() {
             Create your <span className="font-serif-accent text-[#67E8F9]">account</span>
           </h1>
           <p className="text-sm text-[#8FA3B3]">
-            Join Wibu Never Die to bookmark episodes, chapters, and custom lists.
+            Join Anime Sub to bookmark episodes, chapters, and custom lists.
           </p>
         </header>
 

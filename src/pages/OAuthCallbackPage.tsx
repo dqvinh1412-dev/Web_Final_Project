@@ -43,7 +43,7 @@ export function OAuthCallbackPage() {
       .then((res) => {
         if (!active) return
         setSession(res.user, res.accessToken)
-        navigate('/', { replace: true })
+        navigate('/home', { replace: true })
       })
       .catch(() => {
         if (!active) return

@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// 1. BẢNG USERS & PASSWORD RESET TOKENS (SPEC-user-auth CAP-1..CAP-7)
+// -----------------------------------------------------------------------------
+model User {
+  id           String   @id @default(uuid())
+  fullName     String   @map("full_name")
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  provider     String   @default("credentials") // 'credentials' | 'google'
+  avatarUrl    String?  @map("avatar_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  resetTokens  PasswordResetToken[]
+  watchlist    UserWatchlistProgress[]
+  comments     MediaComment[]
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// -----------------------------------------------------------------------------
+// 2. BẢNG MEDIA CATALOG (SPEC-home-discovery & SPEC-platform-experience)
+// -----------------------------------------------------------------------------
+model MediaCatalog {
+  id               String   @id // Slug ID, ví dụ: 'solo-leveling-s2', 'frieren-beyond'
+  title            String
+  nativeTitle      String   @map("native_title")
+  kind             String   // 'anime' | 'manga'
+  format           String   // 'TV' | 'MOVIE' | 'ONA' | 'MANGA' | 'MANHWA'
+  status           String   // 'AIRING' | 'COMPLETED' | 'RELEASING'
+  releaseYear      Int      @map("release_year")
+  season           String   // 'WINTER' | 'SPRING' | 'SUMMER' | 'FALL'
+  rating           String
+  qualityBadge     String   @map("quality_badge")
+  subCount         Int      @map("sub_count")
+  dubCount         Int      @map("dub_count")
+  genres           String[] // Mảng thể loại PostgreSQL TEXT[]
+  studio           String
+  synopsis         String
+  accentGradient   String   @map("accent_gradient")
+  posterUrl        String   @map("poster_url")
+  bannerUrl        String   @map("banner_url")
+  videoSource      Json     @map("video_source") // JSONB lưu { providerName, directVideoUrl, youtubeEmbedUrl, hlsStreamDescriptor }
+  airingDay        String   @map("airing_day")   // 'Mon'..'Sun'
+  airingTimeJst    String   @map("airing_time_jst")
+  isSpotlight      Boolean  @default(false) @map("is_spotlight")
+  spotlightRank    Int?     @map("spotlight_rank")
+  spotlightLabel   String?  @map("spotlight_label")
+  trendingRank     Int      @map("trending_rank")
+  latestRelease    Json     @map("latest_release") // JSONB lưu { unitNumber, unitLabel, audio, releasedAgo, durationOrPages }
+  episodes         Json     // JSONB lưu danh sách tập/chương [{ number, title, duration }]
+  mangaPages       Json?    @map("manga_pages")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  userProgress     UserWatchlistProgress[]
+  comments         MediaComment[]
+
+  @@index([kind])
+  @@index([airingDay])
+  @@index([trendingRank])
+  @@map("media_catalog")
+}
+
+// -----------------------------------------------------------------------------
+// 3. BẢNG USER WATCHLIST & CONTINUE WATCHING PROGRESS (CAP-3, CAP-7)
+// -----------------------------------------------------------------------------
+model UserWatchlistProgress {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  mediaId         String   @map("media_id")
+  inWatchlist     Boolean  @default(true) @map("in_watchlist")
+  trackingStatus  String   @default("plan_to_watch") @map("tracking_status") // 'watching' | 'plan_to_watch' | 'completed' | 'on_hold' | 'dropped'
+  currentUnit     Int      @default(1) @map("current_unit")
+  progressPercent Int      @default(0) @map("progress_percent")
+  badge           String   @default("1080p SUB")
+  meta            String   @default("Episode 1")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media           MediaCatalog @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaId])
+  @@index([userId, trackingStatus])
+  @@map("user_watchlist_progress")
+}
+
+// -----------------------------------------------------------------------------
+// 4. BẢNG MEDIA COMMENTS & SPOILER REVIEWS (SPEC-platform-experience CAP-5)
+// -----------------------------------------------------------------------------
+model MediaComment {
+  id         String   @id @default(uuid())
+  mediaId    String   @map("media_id")
+  userId     String?  @map("user_id")
+  authorName String   @map("author_name")
+  unitLabel  String   @map("unit_label")
+  content    String
+  isSpoiler  Boolean  @default(false) @map("is_spoiler")
+  likes      Int      @default(1)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  media      MediaCatalog @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([mediaId, createdAt])
+  @@map("media_comments")
+}

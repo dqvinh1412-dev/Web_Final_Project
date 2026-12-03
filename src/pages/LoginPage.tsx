@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -59,7 +59,7 @@ export function LoginPage() {
     try {
       const response = await authService.login(values)
       setSession(response.user, response.accessToken)
-      navigate('/', { replace: true })
+      navigate('/home', { replace: true })
     } catch (err) {
       setErrorBanner(
         err instanceof Error
@@ -166,7 +166,7 @@ export function LoginPage() {
         </form>
 
         <p className="text-center text-xs text-[#8FA3B3]">
-          New to Wibu Never Die?{' '}
+          New to Anime Sub?{' '}
           <Link
             to="/register"
             className="auth-transition font-semibold text-[#67E8F9] hover:text-[#38BDF8] focus-visible:outline-none focus-visible:underline"

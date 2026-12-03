@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+﻿import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -111,7 +111,7 @@ export function ResetPasswordPage() {
             Choose a new <span className="font-serif-accent text-[#67E8F9]">password</span>
           </h1>
           <p className="text-sm text-[#8FA3B3]">
-            Create a strong password to restore access to your Wibu Never Die account.
+            Create a strong password to restore access to your Anime Sub account.
           </p>
         </header>
 

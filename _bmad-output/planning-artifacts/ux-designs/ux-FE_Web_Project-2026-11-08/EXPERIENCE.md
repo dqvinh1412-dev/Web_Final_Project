@@ -1,40 +1,49 @@
----
-name: Wibu Never Die
+﻿---
+name: Anime Sub
 status: final
 sources:
   - _bmad-output/specs/spec-user-auth/SPEC.md
   - _bmad-output/specs/spec-user-auth/stack.md
-updated: 2026-11-08
+  - _bmad-output/specs/spec-home-discovery/SPEC.md
+  - _bmad-output/specs/spec-home-discovery/stack-and-data.md
+  - _bmad-output/specs/spec-platform-experience/SPEC.md
+  - _bmad-output/specs/spec-platform-experience/routes-and-state.md
+updated: 2026-11-23
 ---
 
-# Wibu Never Die — Experience Spine
+# Anime Sub — Experience Spine
 
 > **Contract precedence.** Paired with `DESIGN.md` (visual identity & tokens). Both spines win on conflict with any reference capture in [`imports/yumezone-reference.md`](imports/yumezone-reference.md) or visual mockup in `mockups/`.
 
 ## Foundation
 
-Single-surface responsive consumer web application (`360px` mobile through `1440px+` desktop) built with React 19, TypeScript, Vite, `shadcn/ui`, `React Hook Form`, `Zustand` (persisted `accessToken` session store), and `React Router DOM`. `DESIGN.md` owns visual tokens and component appearance; this spine owns routing, form behavior, validation timing, state transitions, accessibility, and end-to-end user journeys across both Mock Auth Mode and JWT REST API Mode.
+Single-surface responsive consumer web application (`360px` mobile through `1440px+` desktop) built with React 19, TypeScript, Vite, `shadcn/ui`, `React Hook Form`, `Zustand` (persisted `accessToken` session store + persisted Watchlist, Multi-Status Library, Continue Watching, Comments, and Player/Reader Preferences store), and `React Router DOM`. `DESIGN.md` owns visual tokens and component appearance; this spine owns routing, form behavior, validation timing, Home Discovery filtering/search/schedule/randomizer interactions, Dedicated Watch & Reader Room behaviors, Spoiler-guarded community comments, Profile & Tracker sync transitions, accessibility, and end-to-end user journeys.
 
 ## Information Architecture
 
-| Surface | Route | Reached from | Purpose & Spec Mapping |
+| Surface | Route / State | Reached from | Purpose & Spec Mapping |
 |---|---|---|---|
-| Sign In | `/login` | Unauthenticated redirect, `/register` redirect/link, `/forgot-password` & `/reset-password` back-links, Sign Out | Authenticate via Email + Password (`CAP-2`), initiate Google OAuth (`CAP-6`), or branch to Sign Up / Forgot Password (`CAP-4`) |
-| Sign Up | `/register` | `/login` ("Create an account" link) | Register Full Name, Email, Password, and Confirm Password (`CAP-1`, `CAP-4`, `CAP-6`) |
-| Forgot Password | `/forgot-password` | `/login` ("Forgot password?" link) | Submit registered Email to request a password reset link (`CAP-5`, `CAP-4`) |
-| Reset Password | `/reset-password?token=...` | Email reset link (or Mock Mode simulated reset link) | Set New Password + Confirm Password validated against `token` query parameter (`CAP-7`, `CAP-4`) |
-| OAuth Callback | `/auth/callback?token=...` | Backend `/auth/google` redirect (or Mock Mode simulated callback) | Extract `accessToken`, hydrate user profile in Zustand, and route to `/` (`CAP-6`) |
-| Protected Home Hub | `/` | Successful `/login`, `/auth/callback`, or authenticated reload (`F5`) | Guarded streaming/manga hub shell with `Protected hub navbar`, active user identity, sample *Continue Watching* showcase, and `Sign Out` (`CAP-3`) |
+| Sign In | `/login` | Unauthenticated redirect, `/register` redirect/link, `/forgot-password` & `/reset-password` back-links, Sign Out | Authenticate via Email + Password (`SPEC-user-auth` `CAP-2`), initiate Google OAuth (`CAP-6`), or branch to Sign Up / Forgot Password (`CAP-4`) |
+| Sign Up | `/register` | `/login` ("Create an account" link) | Register Full Name, Email, Password, and Confirm Password (`SPEC-user-auth` `CAP-1`, `CAP-4`, `CAP-6`) |
+| Forgot Password | `/forgot-password` | `/login` ("Forgot password?" link) | Submit registered Email to request a password reset link (`SPEC-user-auth` `CAP-5`, `CAP-4`) |
+| Reset Password | `/reset-password?token=...` | Email reset link (or Mock Mode simulated reset link) | Set New Password + Confirm Password validated against `token` query parameter (`SPEC-user-auth` `CAP-7`, `CAP-4`) |
+| OAuth Callback | `/auth/callback?token=...` | Backend `/auth/google` redirect (or Mock Mode simulated callback) | Extract `accessToken`, hydrate user profile in Zustand, and route to `/` (`SPEC-user-auth` `CAP-6`) |
+| Protected Home & Discovery Hub | `/` | Successful `/login`, `/auth/callback`, authenticated reload (`F5`), or navbar `Home` link | YumeZone-inspired Anime & Manga Discovery Hub featuring `Protected hub navbar` + `Hub search bar` (`SPEC-home-discovery` `CAP-2`), `Random` pick button (`SPEC-platform-experience` `CAP-4`), `Hero spotlight carousel` (`SPEC-home-discovery` `CAP-1`), `Continue Watching & Reading` rail (`CAP-3`), `Trending Now` rail (`CAP-4`), `Weekly Simulcast Airing Schedule` (`SPEC-platform-experience` `CAP-3`), `Latest Episodes & Chapters` feed (`SPEC-home-discovery` `CAP-5`), and `Seasonal & Genre Discovery` grid (`CAP-6`) |
+| Simulated Player & Quick Preview Modal | Modal overlay on `/` | Clicking `Watch Now`, `Details`, or any card's quick preview trigger on `/` | In-page Quick Preview & Simulated Player with direct `Open Full Watch Room` / `Open Full Reader Room` link to `/watch/:id` or `/read/:id` (`SPEC-home-discovery` `CAP-7`) |
+| Dedicated Anime Watch Room | `/watch/:id` | Clicking `Full Watch Room`, `Stream`, schedule items, `Random` pick, or related anime cards | Full-page Anime Streaming Room with Server/Audio/Quality switches, `Lights Off`, `Theater Mode`, `Auto-Next`, `Skip Intro`, searchable Episode sidebar (`SPEC-platform-experience` `CAP-1`), Spoiler-guarded Comments (`CAP-5`), and Related Recommendations (`CAP-6`) |
+| Dedicated Manga Reader Room | `/read/:id` | Clicking `Full Reader Room`, `Read`, schedule items, `Random` pick, or related manga cards | Full-page Manga & Vertical Webtoon Reader Room with Chapter selector, `Vertical Webtoon` vs `Single Page` mode, Zoom controls (`SPEC-platform-experience` `CAP-2`), Spoiler-guarded Comments (`CAP-5`), and Related Recommendations (`CAP-6`) |
+| User Profile & Multi-Status Watchlist Hub | `/profile` | Clicking the User Profile pill or `Profile` link in `Protected hub navbar` | Personal Library & Profile Dashboard with viewing/reading telemetry stats, 5-status Watchlist categorization (`Watching`, `Plan to Watch`, `Completed`, `On Hold`, `Dropped`), and simulated `Sync AniList` / `Sync MyAnimeList` tracker synchronization (`SPEC-platform-experience` `CAP-7`) |
 
 Route-guard rules:
-- Unauthenticated access to `/` redirects immediately (`replace`) to `/login`.
+- Unauthenticated access to `/`, `/watch/:id`, `/read/:id`, or `/profile` redirects immediately (`replace`) to `/login`.
 - Authenticated access to `/login` or `/register` redirects (`replace`) to `/`.
 
 Visual composition references (`mockups/`):
-- [`mockups/login.html`](mockups/login.html) — `/login` desktop 55/45 split-stage at rest plus post-registration arrival (`#67E8F9` banner) and failed credential (`#F43F5E` banner) states.
-- [`mockups/register.html`](mockups/register.html) — `/register` desktop split-stage with satisfied Glacial Cyan `Password requirement chips` and `360px` mobile collapsed-banner validation error state.
-- [`mockups/password-recovery.html`](mockups/password-recovery.html) — `/forgot-password` request & inbox confirmation states plus `/reset-password?token=...` valid chip state and expired-token error guard.
-- [`mockups/protected-home.html`](mockups/protected-home.html) — `/` authenticated hub shell on desktop & `360px` mobile (`Protected hub navbar`, `Sign Out`, *Continue Watching* rail) plus the `F5` / `/auth/callback` `"Syncing session..."` hydration interstitial (`/auth/callback` has no separate visual shell beyond this interstitial).
+- [`mockups/login.html`](mockups/login.html) — `/login` desktop 55/45 split-stage and status banners.
+- [`mockups/register.html`](mockups/register.html) — `/register` desktop split-stage and `360px` mobile validation states.
+- [`mockups/password-recovery.html`](mockups/password-recovery.html) — `/forgot-password` and `/reset-password?token=...` flows.
+- [`mockups/protected-home.html`](mockups/protected-home.html) — `/` YumeZone-inspired Home & Discovery Hub + Quick Preview Modal.
+- [`mockups/platform-experience.html`](mockups/platform-experience.html) — `/watch/:id` Dedicated Watch Room, `/read/:id` Dedicated Manga Reader, Weekly Simulcast Airing Schedule (`Mon`..`Sun`), Spoiler-Guarded Comments, and `/profile` Multi-Status Watchlist & Tracker Sync Hub.
 
 ## Voice and Tone
 
@@ -43,10 +52,9 @@ All visible UI copy is **English-only**: concise, calm, nocturnal, and action-or
 | Context | Do | Don't |
 |---|---|---|
 | `/login` header | `Welcome *back*` / `Sign in to sync your watchlist and reading progress.` | `Login Form — Enter Credentials Now!` |
-| Post-signup banner on `/login` | `Account created — please sign in to continue.` | `Registration successful! Congratulations! 🎉` |
-| Credential failure | `Invalid email or password. Please check your details and try again.` | `Error 401: Unauthorized user` |
-| `/forgot-password` confirmation | `Check your inbox — if an account exists for {email}, we've sent a password reset link.` | `Email sent!` (leaks account existence / lacks next step) |
-| Invalid `/reset-password` token | `This reset link is invalid or has expired. Request a new link to continue.` | `Token missing in URL query string.` |
+| Spoiler comment mask | `Spoiler Warning — Click to reveal comment` | `Hidden text` |
+| Watch Room Lights-Off toggle | `Lights Off` / `Lights On` | `Toggle Dark Overlay Mode` |
+| Tracker Sync confirmation | `Synced with AniList · All watchlist statuses up to date.` | `200 OK JSON Exported` |
 
 ## Component Patterns
 
@@ -54,86 +62,78 @@ Visual specs live in `DESIGN.md.Components`. Every component name below matches 
 
 | Component | Surfaces | Behavioral rules |
 |---|---|---|
-| Split-stage auth shell | `/login`, `/register`, `/forgot-password`, `/reset-password` | Preserves static showcase column during client-side route switches between auth views so only the right-hand form column transitions (zero full-page flash). |
-| Primary CTA button | All auth forms | Submits active `React Hook Form`. Enters loading state (`disabled`, inline spinner, label updates e.g. `Signing in...`) during async request to prevent double-submit. |
-| Google OAuth button | `/login`, `/register` | Triggers `AuthService.initiateGoogleOAuth()`. In REST mode, navigates browser to `{VITE_API_BASE_URL}/auth/google`; in Mock mode, simulates brief handshake and navigates to `/auth/callback?token=...`. Disabled while another form action is in flight. |
-| Auth text input | `/login`, `/register`, `/forgot-password` | Validates on `blur` first, then re-validates `onChange` once touched so errors clear immediately as the user fixes them. Preserves typed `email` across failed login attempts. |
-| Password input | `/login`, `/register`, `/reset-password` | Right-side toggle button (`type="button"`, `aria-label="Show password"` / `"Hide password"`) flips `password` $\leftrightarrow$ `text` without stealing form submission or resetting cursor position. Resets to masked on route change. |
-| Password requirement chips | `/register`, `/reset-password` | Evaluates live on every keystroke (`onChange`) against 3 rules: `8+ characters`, `1 letter`, `1 number`. Chips transition calmly from `{colors.muted-foreground}` to `{colors.accent}` as met; only turns field border `{colors.destructive}` on `blur` or `submit` if still unmet. |
-| Auth status banner | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback` | Renders `role="status"` for `{colors.accent}` confirmations (e.g., post-signup banner on `/login` via router state) and `role="alert"` for `{colors.destructive}` form/network/token failures. Dismisses automatically when user edits inputs or re-submits. |
-| Protected hub navbar | `/` | Displays active user's Full Name (and initials avatar) from Zustand store. Clicking `Sign Out` calls `AuthService.logout()`, clears persisted `accessToken` + user state, and navigates (`replace`) to `/login`. |
+| Split-stage auth shell | `/login`, `/register`, `/forgot-password`, `/reset-password` | Preserves static showcase column during client-side route switches between auth views. |
+| Primary CTA button | All auth forms, Hero Spotlight, Comment form | Submits active form or launches active stream/chapter. |
+| Google OAuth button | `/login`, `/register` | Triggers `AuthService.initiateGoogleOAuth()`. |
+| Auth text input & Password input | Auth routes | Validates on `blur` then `onChange`; `Eye`/`EyeOff` toggles password visibility. |
+| Password requirement chips | `/register`, `/reset-password` | Evaluates live on every keystroke (`8+ characters`, `1 letter`, `1 number`). |
+| Auth status banner | Auth routes | Renders `role="status"` for confirmations and `role="alert"` for errors. |
+| Protected hub navbar | `/`, `/watch/:id`, `/read/:id`, `/profile` | Displays **Anime Sub** wordmark, category navigation (`Home`, `Anime`, `Manga`, `Trending`, `Watchlist`), `Random` button (`SPEC-platform-experience` `CAP-4` — picks a catalog item and navigates to `/watch/:id` or `/read/:id`), `Hub search bar`, clickable User Profile link (`/profile`), and `Sign Out`. |
+| Hub search bar | `/` | Real-time client-side search (`onChange`) matching `title`, `nativeTitle`, `studio`, or `genres`. |
+| Hero spotlight carousel | `/` | Cycles through featured spotlight titles (`#1`..`#5`), opens Quick Preview / Player or navigates to Watch/Read room, and toggles Watchlist. |
+| Continue watching card & Media poster card | `/`, `/watch/:id`, `/read/:id`, `/profile` | Displays progress or catalog metadata, quick watchlist toggle, and actions to open either the Quick Preview modal or the dedicated `/watch/:id` / `/read/:id` room. |
+| Filter pill bar | `/`, `/profile` | Powers instant tab filtering on `Latest Releases`, `Seasonal & Genre Discovery`, and `/profile` Watchlist statuses (`All`, `Watching`, `Plan to Watch`, `Completed`, `On Hold`, `Dropped`). |
+| Player & quick preview modal | `/` | Opens with `role="dialog"` on `/` for instant episode/chapter previewing and includes a direct link (`Open Full Watch Room` / `Open Full Reader Room`) to `/watch/:id` or `/read/:id`. |
+| Watch room stage | `/watch/:id` | Renders the full-page anime player (`SPEC-platform-experience` `CAP-1`). Users can switch `Server` (`Yume-HD`, `VidStream`, `MegaCloud`), `Audio` (`JP SUB`, `EN DUB`), `Quality` (`1080p`, `4K`, `720p`), toggle `Lights Off` (dims surrounding page chrome), toggle `Theater Mode` (expands player to 12 columns), toggle `Auto-Next` and `Skip Intro`, navigate `Prev Episode` / `Next Episode`, and filter episodes in the sidebar. Automatically records playback progress into `Continue Watching & Reading`. |
+| Manga reader stage | `/read/:id` | Renders the full-page manga/manhwa chapter reader (`SPEC-platform-experience` `CAP-2`). Users can select any chapter, toggle `Vertical Webtoon` scroll mode (renders all chapter panels vertically) vs `Single Page` flip mode (renders one panel at a time with `Prev Page` / `Next Page` controls), switch zoom level (`100%`, `125%`, `Fit Width`), and step `Prev Chapter` / `Next Chapter`. Automatically records chapter progress into `Continue Watching & Reading`. |
+| Weekly schedule bar | `/` | Displays 7 weekday tabs (`Mon`..`Sun`, `SPEC-platform-experience` `CAP-3`). Selecting a weekday filters the Simulcast Schedule list to titles airing on that day with broadcast time (`JST`), episode/chapter badge, and direct `Watch Room` / `Reader Room` navigation link. |
+| Spoiler comment card | `/watch/:id`, `/read/:id` | Renders community comments and a comment submission form (`SPEC-platform-experience` `CAP-5`). Checking `Contains Spoiler` before submitting flags the comment as `isSpoiler: true`. Spoiler comments render with their text hidden behind a `Spoiler Warning — Click to reveal` button until clicked. Clicking the Like button increments the comment's like counter in persisted Zustand state. |
+| Profile watchlist hub | `/profile` | Renders user viewing/reading stats, Multi-Status Watchlist tabs (`All`, `Watching`, `Plan to Watch`, `Completed`, `On Hold`, `Dropped`), per-card status select dropdown, and `Sync AniList` / `Sync MyAnimeList` buttons (`SPEC-platform-experience` `CAP-7`). Changing a title's status updates `watchlistStatusById` in Zustand (persisted across `F5`). |
 
 ## State Patterns
 
 | State | Surface(s) | Behavioral Treatment |
 |---|---|---|
-| Session hydrating (`F5` reload) | `/` (`ProtectedRoute`), `/auth/callback` | Centered minimal obsidian loader (`Syncing session...` with `{colors.accent}` spinner, `Skeleton` navbar pill) until Zustand rehydrates / `getCurrentUser` resolves; never flashes `/login` prematurely for already-authenticated users. |
-| Post-registration arrival | `/login` | Reads router navigation state `{ registeredEmail }`: displays `{colors.accent}` `Auth status banner` (`Account created — please sign in to continue.`), pre-fills `Email`, and places initial focus on `Password`. |
-| Inline field invalid | `/login`, `/register`, `/forgot-password`, `/reset-password` | Input border shifts to `{colors.destructive}`, `12px` error message renders directly beneath field in a reserved container (`min-h-[18px]`) to avoid jarring vertical layout jumps, focus moves to first invalid field on submit. |
-| Server / credential / duplicate-email error | `/login`, `/register` | Top `Auth status banner` (`role="alert"`) displays actionable message (e.g., `An account with this email already exists.` or `Invalid email or password.`); entered `Email` and `Full Name` remain intact; password stays masked. |
-| Reset email requested | `/forgot-password` | Form swaps cleanly to confirmation state inside the right stage (`Auth status banner` in `{colors.accent}` + `Back to Sign In` action + Mock-mode helper link to preview `/reset-password?token=...` during local testing). |
-| Missing / invalid / expired reset token | `/reset-password` | If `?token=` is absent or rejected by `AuthService.resetPassword`, hides/disables password submission and displays `{colors.destructive}` `Auth status banner` with primary link `Request New Reset Link` $\rightarrow$ `/forgot-password`. |
-| OAuth callback failure or `401 Unauthorized` | `/auth/callback`, `/` | Clears stale `accessToken` in Zustand and redirects (`replace`) to `/login` carrying error banner (`Google sign-in could not be completed. Please try again.` or `Your session expired. Please sign in again.`). |
+| Session hydrating (`F5` reload) | All protected routes | Centered minimal obsidian loader (`Syncing session...`) until Zustand rehydrates. |
+| Watch Room `Lights Off` active | `/watch/:id` | Applies dark cinema backdrop (`data-lights-off="true"`) dimming surrounding header and metadata while keeping the 16:9 player stage and `Lights On` toggle highlighted. |
+| Spoiler Comment Masked vs Revealed | `/watch/:id`, `/read/:id` | When `isSpoiler` is true and unrevealed, hides raw spoiler copy behind an interactive reveal pill (`Spoiler Warning — Click to reveal`). Once clicked, reveals the comment text and allows re-hiding. |
+| Manga Reader Vertical vs Single Page | `/read/:id` | `Vertical Webtoon` mode renders all chapter panels in a continuous vertical stack; `Single Page` mode renders the active page (`Page X of Y`) with `Previous Page` and `Next Page` navigation buttons. |
+| Tracker Sync Completed | `/profile` | Clicking `Sync AniList` or `Sync MyAnimeList` records the sync timestamp in Zustand and renders a Glacial Cyan status banner (`Synced with AniList` / `Synced with MyAnimeList`). |
 
 ## Interaction Primitives
 
-- **Keyboard:** `Tab` / `Shift+Tab` traverses form controls in strict visual top-to-bottom order (`Google OAuth` $\rightarrow$ inputs $\rightarrow$ password visibility button $\rightarrow$ secondary helper link $\rightarrow$ `Primary CTA button` $\rightarrow$ bottom route-switch link). `Enter` inside any input submits the active form.
-- **Touch & Pointer (`360px+`):** Every interactive target (`Primary CTA button`, `Google OAuth button`, `Password input` eye toggle, navbar `Sign Out`) enforces a minimum hit area of `44×44px` (`44px` control height).
-- **Motion discipline:** Transitions use `150ms–220ms cubic-bezier(0.16, 1, 0.3, 1)`. Under `prefers-reduced-motion: reduce`, disable glow pulses and slide transitions while keeping instant opacity/color state changes.
-- **Banned everywhere:** Modal-on-modal auth popups, auto-clearing the user's typed email on failed login, horizontal scrollbars at `360px`, and silent failures without an `Auth status banner`.
+- **Keyboard:** `Tab` / `Shift+Tab` traverses all player controls, weekday schedule pills, reader mode buttons, comment inputs, and profile status selectors. `Escape` closes any active modal or exits `Lights Off` mode.
+- **Touch & Pointer (`360px+`):** All player toolbar pills, schedule weekday tabs, reader page flippers, and spoiler reveal triggers maintain accessible touch targets with zero horizontal overflow at `360px`.
+- **Motion discipline:** Transitions use `150ms–220ms cubic-bezier(0.16, 1, 0.3, 1)` and respect `prefers-reduced-motion: reduce`.
 
 ## Accessibility Floor
 
-- **WCAG 2.2 AA compliance** across all dark-cinema surfaces (contrast ratios verified in `DESIGN.md.Colors`: primary text `17.9:1`, muted text `7.1:1`, Glacial Cyan accent `13.6:1`).
-- Every `Auth text input` and `Password input` pairs with an explicit `<label htmlFor>` (never placeholder-only), sets `aria-invalid="true"` when errored, and binds `aria-describedby` to its error message and (where present) `Password requirement chips`.
-- `Auth status banner` uses `role="alert"` (`aria-live="assertive"`) on authentication/network errors and `role="status"` (`aria-live="polite"`) on confirmations so screen readers announce outcomes immediately.
-- Focus rings use `{colors.ring}` (`#38BDF8`) with visible `2px`–`3px` offset/halo on keyboard focus (`:focus-visible`), never `outline: none` without replacement.
+- **WCAG 2.2 AA compliance** across all dark-cinema surfaces (`#EEF6FA` on `#020509` at `17.9:1`, `#8FA3B3` at `7.1:1`, `#67E8F9` at `13.6:1`).
+- Toggle buttons (`Lights Off`, `Theater Mode`, `Auto-Next`, `Skip Intro`, weekday tabs, reader mode pills) expose `aria-pressed="true|false"`.
+- Comment inputs and watchlist status `<select>` controls pair with explicit `<label>` or `aria-label` attributes.
 
 ## Responsive & Platform
 
 | Breakpoint | Layout & Surface Behavior |
 |---|---|
-| `≥ 1024px` (`lg+` Desktop) | `Split-stage auth shell` renders 2 columns (`55%` left Glacial Cyan showcase poster with `ANIME · MANGA · SYNC` badge & serif-accented quote; `45%` right `#020509` form column capped at `{spacing.form-max}` `400px`). `Protected hub navbar` shows full horizontal links + user pill + `Sign Out`. |
-| `640px – 1023px` (`sm–md` Tablet) | Showcase collapses to a `148px` top atmospheric header banner; form centers below inside a `420px` max-width container. |
-| `360px – 639px` (Mobile floor) | Showcase renders as a compact `120px` top brand banner; form spans full width with `{spacing.mobile-gutter}` (`20px`) side padding, full-width `44px` buttons, and wrapped `Password requirement chips` with zero horizontal overflow. |
+| `≥ 1024px` (`lg+` Desktop) | `/watch/:id` renders 8-column player + 4-column episode sidebar (`12-column` stacked in `Theater Mode`). `/read/:id` centers `{spacing.reader-max}` (`920px`) canvas. `/profile` renders 4-column stat grid and 3–4 column library cards. |
+| `640px – 1023px` (`sm–md` Tablet) | `/watch/:id` stacks the player stage above the searchable episode grid. `/profile` renders 2-column stat and library cards. |
+| `360px – 639px` (Mobile floor) | Player toolbar, weekday schedule tabs, and profile status tabs wrap cleanly with `{spacing.mobile-gutter}` (`20px`) padding and zero horizontal scrollbar. |
 
 ## Inspiration & Anti-patterns
 
-- **Lifted from YumeZone (`imports/yumezone-reference.md`):** Cinema-dark distraction-free canvas, translucent hairline borders, spotlight `#FFFFFF` primary CTA buttons, and `Inter` + *Instrument Serif italic* headline contrast.
-- **Adapted for Wibu Never Die:** Shifted from sage-mist (`#91B8B1`) to **Glacial Cyan (`#67E8F9` / `#38BDF8`)** on cold obsidian (`#020509`) and adopted the **55/45 Editorial Split-Stage** so desktop auth feels like entering a flagship streaming hub rather than a generic utility box.
-- **Rejected — Auto-login without confirmation feedback after registration:** Explicit redirect to `/login` with pre-filled email and Glacial Cyan confirmation banner gives clear account-creation closure.
-- **Rejected — Aggressive red validation while typing initial characters:** Live `Password requirement chips` guide users positively in `{colors.accent}` before `blur`/`submit` error enforcement.
+- **Lifted from YumeZone (`imports/yumezone-reference.md`):** Distraction-free Watch Room with `Lights Off`, `Auto-Next`, `Skip Intro`, multi-server switching (`Yume-HD`, `VidStream`, `MegaCloud`), vertical Webtoon reader, Mon–Sun airing schedule, `Random` quick-pick, spoiler-guarded episode discussions, and multi-status AniList/MAL-style watchlist tracking.
+- **Rejected — Unprotected Spoilers in Episode Comments:** Every comment submission includes an explicit Spoiler toggle that masks plot reveals until clicked.
 
 ## Key Flows
 
-### Flow 1 — Late-Night Account Creation & First Sign-In (`CAP-1`, `CAP-2`, `CAP-3`, `CAP-4`)
-*Protagonist: **Minh** (21, university student on his laptop at 11:45 PM, wants to create a **Wibu Never Die** account to bookmark episode 14 before sleeping).*
+### Flow 1 — Late-Night Account Creation & First Sign-In (`SPEC-user-auth` `CAP-1`..`CAP-4`)
+*Minh registers on `/register`, signs in on `/login`, and lands on `/` with his session persisted across `F5`.*
 
-1. Minh opens `/` unauthenticated; `ProtectedRoute` redirects him cleanly to `/login` inside the `Split-stage auth shell`. He clicks **Create an account** (`CAP-4`), switching the right stage to `/register` without a page reload.
-2. He enters his Full Name (`Minh Nguyen`) and Email (`minh@wibu.dev`). As he types his Password, the three `Password requirement chips` (`8+ characters`, `1 letter`, `1 number`) illuminate one by one in `{colors.accent}` (`#67E8F9`). He clicks the `Password input` eye icon (`CAP-4`) to verify his entry, types Confirm Password, and presses **Create Account** (`CAP-1`).
-3. Registration succeeds; the app transitions to `/login` displaying the `{colors.accent}` `Auth status banner` (`Account created — please sign in to continue.`) with `minh@wibu.dev` pre-filled and focus ready in `Password`.
-4. Minh enters his password and hits `Enter` (`CAP-2`). `AuthService.login` stores `accessToken` in Zustand and routes him to `/`.
-5. **Climax:** The **Wibu Never Die** Protected Home Hub (`/`) opens with `Minh Nguyen` in the `Protected hub navbar` and his *Continue Watching* rail ready. Minh hits `F5` to test his session — he stays signed in (`CAP-3`). When done, clicking **Sign Out** clears his session and returns him to `/login`.
+### Flow 2 — Mobile Password Recovery from Email Link (`SPEC-user-auth` `CAP-5`, `CAP-7`)
+*Linh requests a password reset on `/forgot-password`, completes `/reset-password?token=...`, and signs back in.*
 
-*Failure paths:* If `minh@wibu.dev` is already registered (`CAP-1`), `/register` displays `{colors.destructive}` `Auth status banner` (`An account with this email already exists.`) while keeping his inputs intact. If he mistypes his password on `/login` (`CAP-2`), `/login` alerts `Invalid email or password.` without wiping `minh@wibu.dev`.
+### Flow 3 — Single-Click Google OAuth Sign-In (`SPEC-user-auth` `CAP-6`, `CAP-3`)
+*Khoa signs in via Google OAuth callback `/auth/callback?token=...` and lands on `/`.*
 
-### Flow 2 — Mobile Password Recovery from Email Link (`CAP-5`, `CAP-7`, `CAP-4`)
-*Protagonist: **Linh** (19, commuting on a `360px` Android phone, forgot her password while trying to check new manga chapters).*
+### Flow 4 — YumeZone-Style Home Discovery, Simulated Streaming & Watchlist Curation (`SPEC-home-discovery` `CAP-1`..`CAP-7`)
+*Minh cycles the Hero Spotlight Carousel, filters Latest Releases and Genres, uses the Quick Preview modal, and curates his Watchlist.*
 
-1. On `/login` (rendered with the compact `120px` mobile **Wibu Never Die** banner), Linh taps **Forgot password?** (`CAP-4`) to reach `/forgot-password`.
-2. She enters `linh@manga.io` and taps **Send Reset Link** (`CAP-5`). The right stage transitions to the `{colors.accent}` confirmation state (`Check your inbox...`).
-3. Linh opens the reset link (`/reset-password?token=rst_98a7f`) on her phone (`CAP-7`).
-4. She types a new password, watches all three `Password requirement chips` turn Glacial Cyan, confirms the matching password, and taps **Update Password**.
-5. **Climax:** `/reset-password` validates `token`, updates her password, and routes Linh directly to `/login` with an `{colors.accent}` `Auth status banner` (`Password updated — sign in with your new password.`), letting her sign straight back into `/` with zero friction.
+### Flow 5 — Full-Page Watch Room, Manga Reader, Airing Schedule, Spoiler Comments & Profile Sync (`SPEC-platform-experience` `CAP-1`..`CAP-7`)
+*Protagonist: **Minh** (signed in on `/`, checking the weekly schedule, watching an anime episode in the dedicated Watch Room, reading a vertical manhwa chapter, posting a spoiler-guarded comment, and organizing his multi-status library on `/profile`).*
 
-*Failure paths:* Malformed email on `/forgot-password` blocks submit with inline error (`CAP-5`). Missing or expired `?token=` on `/reset-password` (`CAP-7`) renders the `{colors.destructive}` banner (`This reset link is invalid or has expired.`) with a single tap action back to `/forgot-password`.
-
-### Flow 3 — Single-Click Google OAuth Sign-In (`CAP-6`, `CAP-3`)
-*Protagonist: **Khoa** (22, opening **Wibu Never Die** on desktop between classes, prefers instant Google sign-in).*
-
-1. On `/login`, Khoa clicks **Sign in with Google** (`Google OAuth button`, `CAP-6`).
-2. Browser redirects to `{VITE_API_BASE_URL}/auth/google` (or local simulated handshake in Mock Auth Mode) and returns to the SPA callback route `/auth/callback?token=<accessToken>`.
-3. `/auth/callback` displays the obsidian session-sync loader, persists `accessToken` into Zustand, hydrates Khoa's user profile via `getCurrentUser`, and replaces history to `/`.
-4. **Climax:** Khoa lands directly on the Protected Home Hub (`/`) with his Google profile name visible in `Protected hub navbar` — authenticated in one click and resilient across `F5` reloads (`CAP-3`).
-
-*Failure path:* Missing token or cancelled OAuth callback redirects (`replace`) from `/auth/callback` to `/login` with `{colors.destructive}` `Auth status banner` (`Google sign-in could not be completed. Please try again.`).
+1. **Weekly Airing Schedule & Random Pick (`CAP-3`, `CAP-4`):** On `/`, Minh scrolls to the **Weekly Simulcast Schedule**, clicks the **Sat** tab (`CAP-3`) to check Saturday broadcast times, and can also click **Random** in the navbar (`CAP-4`) whenever he wants an instant surprise pick.
+2. **Dedicated Anime Watch Room (`CAP-1`):** Minh opens `/watch/solo-leveling-s2`. Inside the full-page Watch Room, he toggles **Lights Off** to dim the room, turns on **Skip Intro**, switches the server to **VidStream** and audio to **EN DUB**, and selects **Episode 15** from the episode sidebar.
+3. **Spoiler-Guarded Community Comment & Related Titles (`CAP-5`, `CAP-6`):** Below the player, Minh types a comment about Episode 15's boss fight, checks **Contains Spoiler**, and clicks **Post Comment** (`CAP-5`). His comment appears in the thread masked behind `Spoiler Warning — Click to reveal` until clicked. He also sees **Related & Recommended** dark-fantasy titles (`CAP-6`).
+4. **Dedicated Manga & Webtoon Reader Room (`CAP-2`):** Minh navigates to `/read/omniscient-reader`. He reads Chapter 218 in **Vertical Webtoon** mode, toggles to **Single Page** mode to step page-by-page (`Page 1 of 4` $\rightarrow$ `Page 2 of 4`), and adjusts zoom to `125%`.
+5. **Climax — Multi-Status Profile Hub & AniList/MAL Sync (`CAP-7`):** Minh clicks his profile pill in the navbar to open `/profile`. He views his live stats, changes *Solo Leveling* from `Plan to Watch` to `Watching` and *Frieren* to `Completed`, and clicks **Sync AniList** — a Glacial Cyan banner confirms his library is synced and persisted across `F5` reloads.

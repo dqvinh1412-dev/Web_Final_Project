@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+﻿import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from '../App'
@@ -13,14 +13,14 @@ function renderWithRoute(initialEntry = '/') {
   )
 }
 
-describe('Wibu Never Die — User Authentication Suite (CAP-1..CAP-7)', () => {
+describe('Anime Sub — User Authentication Suite (CAP-1..CAP-7)', () => {
   beforeEach(() => {
     resetMockAuthDatabase()
     useAuthStore.getState().clearSession()
   })
 
-  it('CAP-3: redirects unauthenticated visitors from / to /login', async () => {
-    renderWithRoute('/')
+  it('CAP-3: redirects unauthenticated visitors from /home to /login', async () => {
+    renderWithRoute('/home')
     expect(await screen.findByRole('heading', { name: /welcome/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /sign in with google/i })).toBeInTheDocument()
   })

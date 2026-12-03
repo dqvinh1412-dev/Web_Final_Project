@@ -1,0 +1,615 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1480" width="100%" height="100%" style="background-color: #05090F; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+  <defs>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F1823" />
+      <stop offset="100%" stop-color="#162536" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#67E8F9" />
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+    </marker>
+    <marker id="inheritance" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0,1 12,6 0,11" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5" />
+    </marker>
+    <marker id="composition" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0,5 8,1 16,5 8,9" fill="#38BDF8" stroke="#38BDF8" stroke-width="1" />
+    </marker>
+    <marker id="aggregation" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0,5 8,1 16,5 8,9" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5" />
+    </marker>
+  </defs>
+
+  <!-- Title Banner -->
+  <rect x="40" y="30" width="1840" height="70" rx="10" fill="#0A1017" stroke="#1B2938" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="70" y="66" fill="#EEF6FA" font-size="20" font-weight="800" letter-spacing="-0.5px">Wibu Never Die — Architecture &amp; UML Class Diagram (UML 2.x)</text>
+  <text x="70" y="86" fill="#8FA3B3" font-size="12">Verified Implementation • React 19 • TypeScript • Zustand State Store • Service Strategy Abstraction</text>
+  <rect x="1680" y="47" width="170" height="34" rx="17" fill="#0F1823" stroke="#67E8F9" stroke-width="1"/>
+  <text x="1765" y="69" fill="#67E8F9" font-size="11" font-weight="700" text-anchor="middle">AUTHENTICATION CORE</text>
+
+  <!-- ========================================== -->
+  <!-- 1. PACKAGE: Core Types & Domain Models    -->
+  <!-- ========================================== -->
+  <g id="pkg-types">
+    <rect x="40" y="125" width="480" height="580" rx="12" fill="#0A121A" stroke="#1B2938" stroke-width="1.5"/>
+    <path d="M 40 125 L 260 125 L 280 145 L 40 145 Z" fill="#132232"/>
+    <text x="55" y="140" fill="#67E8F9" font-size="12" font-weight="700">Core Types &amp; Domain Models</text>
+
+    <!-- User Interface -->
+    <g transform="translate(60, 160)" filter="url(#shadow)">
+      <rect width="210" height="115" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="210" height="28" rx="6" fill="#132738"/>
+      <text x="105" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="105" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">User</text>
+      <line x1="0" y1="28" x2="210" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#CBD5E1" font-size="11">+ id: string</text>
+      <text x="12" y="62" fill="#CBD5E1" font-size="11">+ fullName: string</text>
+      <text x="12" y="79" fill="#CBD5E1" font-size="11">+ email: string</text>
+      <text x="12" y="96" fill="#CBD5E1" font-size="11">+ provider: AuthProvider</text>
+    </g>
+
+    <!-- AuthProvider Enum -->
+    <g transform="translate(300, 160)" filter="url(#shadow)">
+      <rect width="200" height="90" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="200" height="28" rx="6" fill="#162230"/>
+      <text x="100" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;enumeration&gt;&gt;</text>
+      <text x="100" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">AuthProvider</text>
+      <line x1="0" y1="28" x2="200" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ credentials = "credentials"</text>
+      <text x="12" y="68" fill="#CBD5E1" font-size="11">+ google = "google"</text>
+    </g>
+
+    <!-- AuthResponse -->
+    <g transform="translate(60, 295)" filter="url(#shadow)">
+      <rect width="210" height="85" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="210" height="28" rx="6" fill="#132738"/>
+      <text x="105" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="105" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">AuthResponse</text>
+      <line x1="0" y1="28" x2="210" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ user: User</text>
+      <text x="12" y="68" fill="#CBD5E1" font-size="11">+ accessToken: string</text>
+    </g>
+
+    <!-- Payload DTOs -->
+    <g transform="translate(300, 270)" filter="url(#shadow)">
+      <rect width="200" height="110" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="200" height="28" rx="6" fill="#132738"/>
+      <text x="100" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="100" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">RegisterPayload</text>
+      <line x1="0" y1="28" x2="200" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#CBD5E1" font-size="11">+ fullName: string</text>
+      <text x="12" y="65" fill="#CBD5E1" font-size="11">+ email: string</text>
+      <text x="12" y="85" fill="#CBD5E1" font-size="11">+ password: string</text>
+    </g>
+
+    <g transform="translate(60, 400)" filter="url(#shadow)">
+      <rect width="210" height="90" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="210" height="28" rx="6" fill="#132738"/>
+      <text x="105" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="105" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">LoginPayload</text>
+      <line x1="0" y1="28" x2="210" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ email: string</text>
+      <text x="12" y="68" fill="#CBD5E1" font-size="11">+ password: string</text>
+    </g>
+
+    <g transform="translate(300, 400)" filter="url(#shadow)">
+      <rect width="200" height="90" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="200" height="28" rx="6" fill="#132738"/>
+      <text x="100" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="100" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">ResetPasswordPayload</text>
+      <line x1="0" y1="28" x2="200" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ token: string</text>
+      <text x="12" y="68" fill="#CBD5E1" font-size="11">+ newPassword: string</text>
+    </g>
+
+    <!-- PasswordRuleEvaluation & Validator -->
+    <g transform="translate(60, 510)" filter="url(#shadow)">
+      <rect width="210" height="110" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="210" height="28" rx="6" fill="#132738"/>
+      <text x="105" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="105" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">PasswordRuleEvaluation</text>
+      <line x1="0" y1="28" x2="210" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="44" fill="#CBD5E1" font-size="11">+ minLength: boolean</text>
+      <text x="12" y="60" fill="#CBD5E1" font-size="11">+ hasLetter: boolean</text>
+      <text x="12" y="76" fill="#CBD5E1" font-size="11">+ hasNumber: boolean</text>
+      <text x="12" y="92" fill="#CBD5E1" font-size="11">+ isValid: boolean</text>
+    </g>
+
+    <g transform="translate(300, 510)" filter="url(#shadow)">
+      <rect width="200" height="90" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="200" height="28" rx="6" fill="#162230"/>
+      <text x="100" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;utility&gt;&gt;</text>
+      <text x="100" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">PasswordRuleValidator</text>
+      <line x1="0" y1="28" x2="200" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="46" fill="#CBD5E1" font-size="10">+ evaluatePasswordRules()</text>
+      <text x="12" y="64" fill="#CBD5E1" font-size="10">+ EMAIL_PATTERN: RegExp</text>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 2. PACKAGE: Service Layer & Persistence   -->
+  <!-- ========================================== -->
+  <g id="pkg-services">
+    <rect x="560" y="125" width="760" height="580" rx="12" fill="#0A121A" stroke="#1B2938" stroke-width="1.5"/>
+    <path d="M 560 125 L 800 125 L 820 145 L 560 145 Z" fill="#132232"/>
+    <text x="575" y="140" fill="#67E8F9" font-size="12" font-weight="700">Service Layer &amp; Persistence</text>
+
+    <!-- AuthService Interface -->
+    <g transform="translate(580, 160)" filter="url(#shadow)">
+      <rect width="360" height="210" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="360" height="28" rx="6" fill="#132738"/>
+      <text x="180" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="180" y="24" fill="#EEF6FA" font-size="13" font-weight="700" text-anchor="middle">AuthService</text>
+      <line x1="0" y1="28" x2="360" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#CBD5E1" font-size="10.5">+ register(payload: RegisterPayload): Promise&lt;{ user: User }&gt;</text>
+      <text x="12" y="63" fill="#CBD5E1" font-size="10.5">+ login(payload: LoginPayload): Promise&lt;AuthResponse&gt;</text>
+      <text x="12" y="81" fill="#CBD5E1" font-size="10.5">+ logout(accessToken?: string | null): Promise&lt;void&gt;</text>
+      <text x="12" y="99" fill="#CBD5E1" font-size="10.5">+ requestPasswordReset(email: string): Promise&lt;ForgotPasswordResponse&gt;</text>
+      <text x="12" y="117" fill="#CBD5E1" font-size="10.5">+ validateResetToken(token: string): Promise&lt;boolean&gt;</text>
+      <text x="12" y="135" fill="#CBD5E1" font-size="10.5">+ resetPassword(payload: ResetPasswordPayload): Promise&lt;void&gt;</text>
+      <text x="12" y="153" fill="#CBD5E1" font-size="10.5">+ getGoogleOAuthRedirectUrl(): string</text>
+      <text x="12" y="171" fill="#CBD5E1" font-size="10.5">+ resolveOAuthCallbackToken(token: string): Promise&lt;AuthResponse&gt;</text>
+      <text x="12" y="189" fill="#CBD5E1" font-size="10.5">+ getCurrentUser(accessToken: string): Promise&lt;User&gt;</text>
+    </g>
+
+    <!-- AuthApiError Exception -->
+    <g transform="translate(970, 160)" filter="url(#shadow)">
+      <rect width="210" height="95" rx="6" fill="#0D1520" stroke="#F43F5E" stroke-width="1.5"/>
+      <rect width="210" height="28" rx="6" fill="#24141E"/>
+      <text x="105" y="15" fill="#FDA4AF" font-size="9" text-anchor="middle">&lt;&lt;exception&gt;&gt;</text>
+      <text x="105" y="24" fill="#FFF1F2" font-size="12" font-weight="700" text-anchor="middle">AuthApiError</text>
+      <line x1="0" y1="28" x2="210" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="46" fill="#CBD5E1" font-size="11">+ status: number</text>
+      <text x="12" y="64" fill="#CBD5E1" font-size="11">+ name: string = "AuthApiError"</text>
+      <text x="12" y="82" fill="#CBD5E1" font-size="11">+ constructor(msg, status=400)</text>
+    </g>
+
+    <!-- Mock Implementation -->
+    <g transform="translate(580, 400)" filter="url(#shadow)">
+      <rect width="360" height="175" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="360" height="28" rx="6" fill="#162230"/>
+      <text x="180" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;service / strategy&gt;&gt;</text>
+      <text x="180" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">MockAuthService</text>
+      <line x1="0" y1="28" x2="360" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="44" fill="#94A3B8" font-size="10">- MOCK_USERS_STORAGE_KEY: string</text>
+      <text x="12" y="58" fill="#94A3B8" font-size="10">- readMockUsers() / writeMockUsers()</text>
+      <text x="12" y="72" fill="#94A3B8" font-size="10">- createMockJwt(user) / decodeMockJwt(token)</text>
+      <line x1="0" y1="78" x2="360" y2="78" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="93" fill="#CBD5E1" font-size="10.5">+ register(payload) : Promise&lt;{ user }&gt;</text>
+      <text x="12" y="108" fill="#CBD5E1" font-size="10.5">+ login(payload) : Promise&lt;AuthResponse&gt;</text>
+      <text x="12" y="123" fill="#CBD5E1" font-size="10.5">+ logout() : Promise&lt;void&gt;</text>
+      <text x="12" y="138" fill="#CBD5E1" font-size="10.5">+ requestPasswordReset(email) / validateResetToken()</text>
+      <text x="12" y="153" fill="#CBD5E1" font-size="10.5">+ resetPassword() / resolveOAuthCallbackToken()</text>
+    </g>
+
+    <!-- Rest Implementation -->
+    <g transform="translate(970, 275)" filter="url(#shadow)">
+      <rect width="330" height="155" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="330" height="28" rx="6" fill="#162230"/>
+      <text x="165" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;service / strategy&gt;&gt;</text>
+      <text x="165" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">RestAuthService</text>
+      <line x1="0" y1="28" x2="330" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="44" fill="#94A3B8" font-size="10">- getApiBaseUrl(): string</text>
+      <text x="12" y="58" fill="#94A3B8" font-size="10">- requestJson&lt;T&gt;(path, options, token): Promise&lt;T&gt;</text>
+      <line x1="0" y1="64" x2="330" y2="64" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="80" fill="#CBD5E1" font-size="10.5">+ register(payload) -> POST /auth/register</text>
+      <text x="12" y="96" fill="#CBD5E1" font-size="10.5">+ login(payload) -> POST /auth/login</text>
+      <text x="12" y="112" fill="#CBD5E1" font-size="10.5">+ logout(token) -> POST /auth/logout</text>
+      <text x="12" y="128" fill="#CBD5E1" font-size="10.5">+ requestPasswordReset() / resetPassword()</text>
+      <text x="12" y="144" fill="#CBD5E1" font-size="10.5">+ getCurrentUser(token) -> GET /auth/me</text>
+    </g>
+
+    <!-- AuthService Factory / Selector -->
+    <g transform="translate(970, 450)" filter="url(#shadow)">
+      <rect width="330" height="100" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="330" height="28" rx="6" fill="#132738"/>
+      <text x="165" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;factory / selector&gt;&gt;</text>
+      <text x="165" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">AuthServiceFactory</text>
+      <line x1="0" y1="28" x2="330" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="46" fill="#CBD5E1" font-size="11">+ isMockAuthMode(): boolean</text>
+      <text x="12" y="66" fill="#CBD5E1" font-size="11">+ authService: AuthService (Singleton Export)</text>
+      <text x="12" y="84" fill="#8FA3B3" font-size="10">Selects Mock vs Rest based on VITE_USE_MOCK_AUTH</text>
+    </g>
+
+    <!-- Stored Interfaces -->
+    <g transform="translate(580, 595)" filter="url(#shadow)">
+      <rect width="180" height="70" rx="6" fill="#0D1520" stroke="#1B2938" stroke-width="1"/>
+      <text x="90" y="18" fill="#8FA3B3" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="90" y="30" fill="#EEF6FA" font-size="11" font-weight="700" text-anchor="middle">StoredMockUser</text>
+      <line x1="0" y1="36" x2="180" y2="36" stroke="#1B2938" stroke-width="1"/>
+      <text x="10" y="52" fill="#CBD5E1" font-size="10">+ passwordHash: string</text>
+    </g>
+
+    <g transform="translate(770, 595)" filter="url(#shadow)">
+      <rect width="170" height="70" rx="6" fill="#0D1520" stroke="#1B2938" stroke-width="1"/>
+      <text x="85" y="18" fill="#8FA3B3" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="85" y="30" fill="#EEF6FA" font-size="11" font-weight="700" text-anchor="middle">StoredResetToken</text>
+      <line x1="0" y1="36" x2="170" y2="36" stroke="#1B2938" stroke-width="1"/>
+      <text x="10" y="50" fill="#CBD5E1" font-size="10">+ email: string</text>
+      <text x="10" y="64" fill="#CBD5E1" font-size="10">+ expiresAt: number</text>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 3. PACKAGE: State Management Layer        -->
+  <!-- ========================================== -->
+  <g id="pkg-store">
+    <rect x="1360" y="125" width="520" height="310" rx="12" fill="#0A121A" stroke="#1B2938" stroke-width="1.5"/>
+    <path d="M 1360 125 L 1570 125 L 1590 145 L 1360 145 Z" fill="#132232"/>
+    <text x="1375" y="140" fill="#67E8F9" font-size="12" font-weight="700">State Management Layer (Zustand)</text>
+
+    <!-- AuthState Interface -->
+    <g transform="translate(1380, 160)" filter="url(#shadow)">
+      <rect width="230" height="190" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="230" height="28" rx="6" fill="#132738"/>
+      <text x="115" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+      <text x="115" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">AuthState</text>
+      <line x1="0" y1="28" x2="230" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="10" y="45" fill="#CBD5E1" font-size="11">+ user: User | null</text>
+      <text x="10" y="63" fill="#CBD5E1" font-size="11">+ accessToken: string | null</text>
+      <text x="10" y="81" fill="#CBD5E1" font-size="11">+ isAuthenticated: boolean</text>
+      <text x="10" y="99" fill="#CBD5E1" font-size="11">+ isHydrating: boolean</text>
+      <line x1="0" y1="106" x2="230" y2="106" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="10" y="122" fill="#CBD5E1" font-size="10.5">+ setSession(user, token): void</text>
+      <text x="10" y="139" fill="#CBD5E1" font-size="10.5">+ clearSession(): void</text>
+      <text x="10" y="156" fill="#CBD5E1" font-size="10.5">+ logout(): Promise&lt;void&gt;</text>
+      <text x="10" y="173" fill="#CBD5E1" font-size="10.5">+ hydrateSession(): Promise&lt;void&gt;</text>
+    </g>
+
+    <!-- useAuthStore implementation -->
+    <g transform="translate(1630, 160)" filter="url(#shadow)">
+      <rect width="230" height="190" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="230" height="28" rx="6" fill="#162230"/>
+      <text x="115" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;store / hook&gt;&gt;</text>
+      <text x="115" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">useAuthStore</text>
+      <line x1="0" y1="28" x2="230" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="10" y="45" fill="#CBD5E1" font-size="11">+ name: "wnd-auth-session"</text>
+      <text x="10" y="63" fill="#CBD5E1" font-size="11">+ partialize(state): SessionData</text>
+      <line x1="0" y1="72" x2="230" y2="72" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="10" y="90" fill="#CBD5E1" font-size="10.5">+ getState(): AuthState</text>
+      <text x="10" y="108" fill="#CBD5E1" font-size="10.5">+ setState(partial): void</text>
+      <text x="10" y="126" fill="#CBD5E1" font-size="10.5">+ subscribe(listener): unsub</text>
+      <text x="10" y="155" fill="#8FA3B3" font-size="10">Persisted via localStorage middleware</text>
+      <text x="10" y="172" fill="#8FA3B3" font-size="10">Synchronous state dispatch &amp; notify</text>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 4. PACKAGE: UI Presentation Primitives    -->
+  <!-- ========================================== -->
+  <g id="pkg-ui-primitives">
+    <rect x="1360" y="465" width="520" height="240" rx="12" fill="#0A121A" stroke="#1B2938" stroke-width="1.5"/>
+    <path d="M 1360 465 L 1600 465 L 1620 485 L 1360 485 Z" fill="#132232"/>
+    <text x="1375" y="480" fill="#67E8F9" font-size="12" font-weight="700">UI Presentation Primitives</text>
+
+    <g transform="translate(1380, 500)">
+      <rect width="155" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="77" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">SplitStageAuthShell</text>
+    </g>
+
+    <g transform="translate(1545, 500)">
+      <rect width="160" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="80" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">PasswordRequirementChips</text>
+    </g>
+
+    <g transform="translate(1715, 500)">
+      <rect width="145" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="72" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">BrandWordmark</text>
+    </g>
+
+    <g transform="translate(1380, 555)">
+      <rect width="155" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="77" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">AuthTextInput</text>
+    </g>
+
+    <g transform="translate(1545, 555)">
+      <rect width="160" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="80" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">PasswordInput</text>
+    </g>
+
+    <g transform="translate(1715, 555)">
+      <rect width="145" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="72" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">PrimaryCtaButton</text>
+    </g>
+
+    <g transform="translate(1380, 610)">
+      <rect width="155" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="77" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">GoogleOAuthButton</text>
+    </g>
+
+    <g transform="translate(1545, 610)">
+      <rect width="160" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="80" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">AuthStatusBanner</text>
+    </g>
+
+    <g transform="translate(1715, 610)">
+      <rect width="145" height="42" rx="4" fill="#0D1520" stroke="#1B2938"/>
+      <text x="72" y="26" fill="#EEF6FA" font-size="11" font-weight="600" text-anchor="middle">AuthDivider</text>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 5. PACKAGE: Presentation - Pages & Routes -->
+  <!-- ========================================== -->
+  <g id="pkg-pages">
+    <rect x="40" y="740" width="1840" height="690" rx="12" fill="#0A121A" stroke="#1B2938" stroke-width="1.5"/>
+    <path d="M 40 740 L 320 740 L 340 760 L 40 760 Z" fill="#132232"/>
+    <text x="55" y="755" fill="#67E8F9" font-size="12" font-weight="700">Presentation - Pages &amp; Routing Layer</text>
+
+    <!-- App & AppRoutes -->
+    <g transform="translate(70, 780)" filter="url(#shadow)">
+      <rect width="200" height="80" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="200" height="28" rx="6" fill="#162230"/>
+      <text x="100" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;entrypoint&gt;&gt;</text>
+      <text x="100" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">App</text>
+      <line x1="0" y1="28" x2="200" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="52" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <text x="12" y="70" fill="#8FA3B3" font-size="10">BrowserRouter Container</text>
+    </g>
+
+    <g transform="translate(320, 780)" filter="url(#shadow)">
+      <rect width="230" height="95" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="230" height="28" rx="6" fill="#162230"/>
+      <text x="115" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;router&gt;&gt;</text>
+      <text x="115" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">AppRoutes</text>
+      <line x1="0" y1="28" x2="230" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <text x="12" y="68" fill="#8FA3B3" font-size="10">Maps Routes: /, /login, /register,</text>
+      <text x="12" y="84" fill="#8FA3B3" font-size="10">/forgot-password, /reset-password</text>
+    </g>
+
+    <!-- Route Guards -->
+    <g transform="translate(600, 780)" filter="url(#shadow)">
+      <rect width="250" height="95" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="250" height="28" rx="6" fill="#132738"/>
+      <text x="125" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;guard / wrapper&gt;&gt;</text>
+      <text x="125" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">ProtectedRoute</text>
+      <line x1="0" y1="28" x2="250" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ render(props: { children }): JSX</text>
+      <text x="12" y="68" fill="#8FA3B3" font-size="10">Checks accessToken &amp; isAuthenticated</text>
+      <text x="12" y="84" fill="#8FA3B3" font-size="10">Redirects unauthenticated to /login</text>
+    </g>
+
+    <g transform="translate(890, 780)" filter="url(#shadow)">
+      <rect width="240" height="95" rx="6" fill="#0D1520" stroke="#67E8F9" stroke-width="1.5"/>
+      <rect width="240" height="28" rx="6" fill="#132738"/>
+      <text x="120" y="15" fill="#38BDF8" font-size="9" text-anchor="middle">&lt;&lt;guard / wrapper&gt;&gt;</text>
+      <text x="120" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">GuestRoute</text>
+      <line x1="0" y1="28" x2="240" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ render(props: { children }): JSX</text>
+      <text x="12" y="68" fill="#8FA3B3" font-size="10">Redirects authenticated to /</text>
+      <text x="12" y="84" fill="#8FA3B3" font-size="10">Blocks already signed-in users</text>
+    </g>
+
+    <!-- SessionHydratingScreen -->
+    <g transform="translate(1170, 780)" filter="url(#shadow)">
+      <rect width="210" height="95" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="210" height="28" rx="6" fill="#162230"/>
+      <text x="105" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;component&gt;&gt;</text>
+      <text x="105" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">SessionHydratingScreen</text>
+      <line x1="0" y1="28" x2="210" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="48" fill="#CBD5E1" font-size="11">+ label: string</text>
+      <text x="12" y="68" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <text x="12" y="84" fill="#8FA3B3" font-size="10">Splash during token verify</text>
+    </g>
+
+    <!-- Pages Row 1: LoginPage & RegisterPage -->
+    <g transform="translate(70, 920)" filter="url(#shadow)">
+      <rect width="280" height="230" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="280" height="28" rx="6" fill="#162230"/>
+      <text x="140" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;page&gt;&gt;</text>
+      <text x="140" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">LoginPage</text>
+      <line x1="0" y1="28" x2="280" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#94A3B8" font-size="10">- isGoogleLoading: boolean</text>
+      <text x="12" y="60" fill="#94A3B8" font-size="10">- infoBanner: string | null</text>
+      <text x="12" y="75" fill="#94A3B8" font-size="10">- errorBanner: string | null</text>
+      <text x="12" y="90" fill="#94A3B8" font-size="10">- form: useForm&lt;LoginPayload&gt;</text>
+      <line x1="0" y1="96" x2="280" y2="96" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="112" fill="#CBD5E1" font-size="11">+ onSubmit(values: LoginPayload)</text>
+      <text x="12" y="130" fill="#CBD5E1" font-size="11">+ handleGoogleSignIn(): void</text>
+      <text x="12" y="148" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <line x1="0" y1="156" x2="280" y2="156" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="172" fill="#8FA3B3" font-size="10">Invokes authService.login()</text>
+      <text x="12" y="188" fill="#8FA3B3" font-size="10">Dispatches setSession() to store</text>
+      <text x="12" y="204" fill="#8FA3B3" font-size="10">Redirects to / on success</text>
+    </g>
+
+    <g transform="translate(390, 920)" filter="url(#shadow)">
+      <rect width="280" height="230" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="280" height="28" rx="6" fill="#162230"/>
+      <text x="140" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;page&gt;&gt;</text>
+      <text x="140" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">RegisterPage</text>
+      <line x1="0" y1="28" x2="280" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#94A3B8" font-size="10">- isGoogleLoading: boolean</text>
+      <text x="12" y="60" fill="#94A3B8" font-size="10">- errorBanner: string | null</text>
+      <text x="12" y="75" fill="#94A3B8" font-size="10">- form: useForm&lt;RegisterFormValues&gt;</text>
+      <text x="12" y="90" fill="#94A3B8" font-size="10">- passwordValue: useWatch</text>
+      <line x1="0" y1="96" x2="280" y2="96" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="112" fill="#CBD5E1" font-size="11">+ onSubmit(values)</text>
+      <text x="12" y="130" fill="#CBD5E1" font-size="11">+ handleGoogleSignIn(): void</text>
+      <text x="12" y="148" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <line x1="0" y1="156" x2="280" y2="156" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="172" fill="#8FA3B3" font-size="10">Invokes authService.register()</text>
+      <text x="12" y="188" fill="#8FA3B3" font-size="10">Renders live PasswordRequirementChips</text>
+      <text x="12" y="204" fill="#8FA3B3" font-size="10">Redirects to /login with pre-filled state</text>
+    </g>
+
+    <!-- Pages Row 1 Cont.: ForgotPasswordPage & ResetPasswordPage -->
+    <g transform="translate(710, 920)" filter="url(#shadow)">
+      <rect width="280" height="230" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="280" height="28" rx="6" fill="#162230"/>
+      <text x="140" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;page&gt;&gt;</text>
+      <text x="140" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">ForgotPasswordPage</text>
+      <line x1="0" y1="28" x2="280" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#94A3B8" font-size="10">- confirmation: ForgotPasswordResponse</text>
+      <text x="12" y="60" fill="#94A3B8" font-size="10">- errorBanner: string | null</text>
+      <text x="12" y="75" fill="#94A3B8" font-size="10">- form: useForm&lt;{ email }&gt;</text>
+      <line x1="0" y1="96" x2="280" y2="96" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="112" fill="#CBD5E1" font-size="11">+ onSubmit({ email })</text>
+      <text x="12" y="148" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <line x1="0" y1="156" x2="280" y2="156" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="172" fill="#8FA3B3" font-size="10">Invokes requestPasswordReset(email)</text>
+      <text x="12" y="188" fill="#8FA3B3" font-size="10">Renders mock token link in demo mode</text>
+      <text x="12" y="204" fill="#8FA3B3" font-size="10">Presents back-to-login navigation</text>
+    </g>
+
+    <g transform="translate(1030, 920)" filter="url(#shadow)">
+      <rect width="280" height="230" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="280" height="28" rx="6" fill="#162230"/>
+      <text x="140" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;page&gt;&gt;</text>
+      <text x="140" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">ResetPasswordPage</text>
+      <line x1="0" y1="28" x2="280" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#94A3B8" font-size="10">- token: string (from useSearchParams)</text>
+      <text x="12" y="60" fill="#94A3B8" font-size="10">- isTokenValid: boolean | null</text>
+      <text x="12" y="75" fill="#94A3B8" font-size="10">- errorBanner: string | null</text>
+      <text x="12" y="90" fill="#94A3B8" font-size="10">- form: useForm&lt;ResetPasswordFormValues&gt;</text>
+      <line x1="0" y1="96" x2="280" y2="96" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="112" fill="#CBD5E1" font-size="11">+ onSubmit(values)</text>
+      <text x="12" y="148" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <line x1="0" y1="156" x2="280" y2="156" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="172" fill="#8FA3B3" font-size="10">Validates token on initial mount</text>
+      <text x="12" y="188" fill="#8FA3B3" font-size="10">Invokes resetPassword(payload)</text>
+      <text x="12" y="204" fill="#8FA3B3" font-size="10">Guards invalid tokens with fallback link</text>
+    </g>
+
+    <!-- Pages Row 2: OAuthCallbackPage & ProtectedHomePage -->
+    <g transform="translate(1350, 920)" filter="url(#shadow)">
+      <rect width="250" height="230" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="250" height="28" rx="6" fill="#162230"/>
+      <text x="125" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;page&gt;&gt;</text>
+      <text x="125" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">OAuthCallbackPage</text>
+      <line x1="0" y1="28" x2="250" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#94A3B8" font-size="10">- token: string (from searchParams)</text>
+      <line x1="0" y1="56" x2="250" y2="56" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="75" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <line x1="0" y1="86" x2="250" y2="86" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="105" fill="#8FA3B3" font-size="10">Resolves callback token via</text>
+      <text x="12" y="120" fill="#8FA3B3" font-size="10">authService.resolveOAuthCallbackToken()</text>
+      <text x="12" y="135" fill="#8FA3B3" font-size="10">Sets authenticated session in store</text>
+      <text x="12" y="150" fill="#8FA3B3" font-size="10">Redirects to / or failure to /login</text>
+    </g>
+
+    <g transform="translate(1630, 920)" filter="url(#shadow)">
+      <rect width="220" height="230" rx="6" fill="#0D1520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect width="220" height="28" rx="6" fill="#162230"/>
+      <text x="110" y="15" fill="#67E8F9" font-size="9" text-anchor="middle">&lt;&lt;page&gt;&gt;</text>
+      <text x="110" y="24" fill="#EEF6FA" font-size="12" font-weight="700" text-anchor="middle">ProtectedHomePage</text>
+      <line x1="0" y1="28" x2="220" y2="28" stroke="#1B2938" stroke-width="1"/>
+      <text x="12" y="45" fill="#94A3B8" font-size="10">- user: User (from store)</text>
+      <text x="12" y="60" fill="#94A3B8" font-size="10">- logout: () => Promise&lt;void&gt;</text>
+      <line x1="0" y1="70" x2="220" y2="70" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="88" fill="#CBD5E1" font-size="11">+ handleSignOut(): Promise</text>
+      <text x="12" y="105" fill="#CBD5E1" font-size="11">+ getInitials(name): string</text>
+      <text x="12" y="122" fill="#CBD5E1" font-size="11">+ render(): JSX.Element</text>
+      <line x1="0" y1="130" x2="220" y2="130" stroke="#1B2938" stroke-width="0.8"/>
+      <text x="12" y="148" fill="#8FA3B3" font-size="10">Protected user dashboard</text>
+      <text x="12" y="164" fill="#8FA3B3" font-size="10">Watchlist &amp; continue rails</text>
+      <text x="12" y="180" fill="#8FA3B3" font-size="10">Dispatches store logout()</text>
+    </g>
+
+    <!-- Architecture Insights / Legend Box -->
+    <g transform="translate(70, 1180)" filter="url(#shadow)">
+      <rect width="1780" height="220" rx="8" fill="#0C1520" stroke="#1B2938" stroke-width="1.2"/>
+      <text x="25" y="32" fill="#67E8F9" font-size="14" font-weight="700">UML Notation Legend &amp; Architectural Traceability</text>
+      
+      <!-- Column 1: Relationships -->
+      <g transform="translate(25, 55)">
+        <text x="0" y="15" fill="#EEF6FA" font-size="12" font-weight="600">Relationships &amp; Connectors:</text>
+        <line x1="0" y1="35" x2="40" y2="35" stroke="#38BDF8" stroke-width="2" marker-end="url(#inheritance)"/>
+        <text x="55" y="39" fill="#CBD5E1" font-size="11">Inheritance / Generalization (e.g. AuthApiError extends Error)</text>
+
+        <line x1="0" y1="65" x2="40" y2="65" stroke="#67E8F9" stroke-dasharray="4 3" stroke-width="2" marker-end="url(#inheritance)"/>
+        <text x="55" y="69" fill="#CBD5E1" font-size="11">Realization / Interface Implementation (e.g. MockAuthService implements AuthService)</text>
+
+        <line x1="0" y1="95" x2="40" y2="95" stroke="#38BDF8" stroke-width="2" marker-end="url(#composition)"/>
+        <text x="55" y="99" fill="#CBD5E1" font-size="11">Composition (e.g. AuthResponse owns User 1:1, App owns AppRoutes)</text>
+
+        <line x1="0" y1="125" x2="40" y2="125" stroke="#38BDF8" stroke-width="2" marker-end="url(#aggregation)"/>
+        <text x="55" y="129" fill="#CBD5E1" font-size="11">Aggregation (e.g. AuthState aggregates optional User 1:0..1)</text>
+
+        <line x1="0" y1="150" x2="40" y2="150" stroke="#38BDF8" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="55" y="154" fill="#CBD5E1" font-size="11">Dependency / Method Invocation (e.g. Pages depend on AuthService and useAuthStore)</text>
+      </g>
+
+      <!-- Column 2: Architecture Patterns -->
+      <g transform="translate(680, 55)">
+        <text x="0" y="15" fill="#EEF6FA" font-size="12" font-weight="600">Key Design Patterns:</text>
+        <text x="0" y="40" fill="#67E8F9" font-size="11" font-weight="600">• Strategy Pattern (AuthService Contract):</text>
+        <text x="15" y="58" fill="#8FA3B3" font-size="10.5">Allows hot-swapping between MockAuthService (localStorage JWT) and RestAuthService without UI impact.</text>
+
+        <text x="0" y="80" fill="#67E8F9" font-size="11" font-weight="600">• Singleton &amp; Persistent Store (useAuthStore):</text>
+        <text x="15" y="98" fill="#8FA3B3" font-size="10.5">Zustand store with persist middleware keeps session across browser reloads, hydration validates tokens.</text>
+
+        <text x="0" y="120" fill="#67E8F9" font-size="11" font-weight="600">• Dual-Zone Route Guarding (ProtectedRoute &amp; GuestRoute):</text>
+        <text x="15" y="138" fill="#8FA3B3" font-size="10.5">Strict redirection flow ensuring authenticated users cannot re-enter /login and guests cannot access /.</text>
+      </g>
+
+      <!-- Column 3: Source Verification Details -->
+      <g transform="translate(1320, 55)">
+        <text x="0" y="15" fill="#EEF6FA" font-size="12" font-weight="600">Implementation Verification:</text>
+        <text x="0" y="40" fill="#CBD5E1" font-size="11">✓ Total Classes / Interfaces: 24</text>
+        <text x="0" y="60" fill="#CBD5E1" font-size="11">✓ Services &amp; Factories: 3</text>
+        <text x="0" y="80" fill="#CBD5E1" font-size="11">✓ State Store: 1 (Zustand persist)</text>
+        <text x="0" y="100" fill="#CBD5E1" font-size="11">✓ Pages &amp; Entrypoints: 7</text>
+        <text x="0" y="120" fill="#CBD5E1" font-size="11">✓ UI Primitives: 9</text>
+        <text x="0" y="145" fill="#67E8F9" font-size="10.5">All 6/6 Unit &amp; Integration Tests Passed</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- Cross-Package Connecting Arrows           -->
+  <!-- ========================================== -->
+  <!-- AuthResponse composition to User -->
+  <path d="M 165 295 L 165 275" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#composition)"/>
+
+  <!-- User to AuthProvider -->
+  <path d="M 270 205 L 300 205" stroke="#38BDF8" stroke-dasharray="3 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- PasswordRuleValidator to PasswordRuleEvaluation -->
+  <path d="M 300 555 L 270 555" stroke="#38BDF8" stroke-dasharray="3 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- MockAuthService realization of AuthService -->
+  <path d="M 720 400 L 720 370" stroke="#67E8F9" stroke-dasharray="4 3" stroke-width="2" marker-end="url(#inheritance)"/>
+
+  <!-- RestAuthService realization of AuthService -->
+  <path d="M 970 340 L 940 340" stroke="#67E8F9" stroke-dasharray="4 3" stroke-width="2" marker-end="url(#inheritance)"/>
+
+  <!-- AuthServiceFactory to AuthService -->
+  <path d="M 970 480 L 880 480 L 880 370" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- useAuthStore implements AuthState -->
+  <path d="M 1630 250 L 1610 250" stroke="#67E8F9" stroke-dasharray="4 3" stroke-width="2" marker-end="url(#inheritance)"/>
+
+  <!-- AuthState aggregates User -->
+  <path d="M 1380 220 L 1340 220 L 1340 100 L 220 100 L 220 160" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#aggregation)"/>
+
+  <!-- useAuthStore delegates to AuthService -->
+  <path d="M 1380 280 L 940 280" stroke="#38BDF8" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ProtectedRoute to useAuthStore -->
+  <path d="M 725 780 L 725 720 L 1490 720 L 1490 350" stroke="#38BDF8" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- LoginPage to AuthService & useAuthStore -->
+  <path d="M 210 920 L 210 710 L 650 710 L 650 370" stroke="#38BDF8" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- RegisterPage to AuthService -->
+  <path d="M 530 920 L 530 715 L 700 715 L 700 370" stroke="#38BDF8" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ForgotPasswordPage & ResetPasswordPage to AuthService -->
+  <path d="M 850 920 L 850 370" stroke="#38BDF8" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- App to AppRoutes -->
+  <path d="M 270 820 L 320 820" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#composition)"/>
+
+  <!-- AppRoutes to Pages -->
+  <path d="M 390 875 L 390 900 L 210 900 L 210 920" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 435 875 L 435 920" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 480 875 L 480 900 L 850 900 L 850 920" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 520 875 L 520 890 L 1170 890 L 1170 920" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

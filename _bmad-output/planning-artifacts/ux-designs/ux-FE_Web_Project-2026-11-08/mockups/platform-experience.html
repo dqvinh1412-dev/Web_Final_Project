@@ -1,0 +1,212 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Sub — 1:1 Key Screen Mockup: Watch Room, Manga Reader, Schedule &amp; Profile Hub</title>
+  <style>
+    :root {
+      --bg-canvas: #020509;
+      --bg-card: #0A1017;
+      --bg-elevated: #0F1823;
+      --border: #1B2938;
+      --primary: #FFFFFF;
+      --primary-fg: #02060B;
+      --accent: #67E8F9;
+      --accent-deep: #38BDF8;
+      --fg: #EEF6FA;
+      --muted: #8FA3B3;
+      --destructive: #F43F5E;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-full: 9999px;
+      --font-sans: Inter, system-ui, -apple-system, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 32px 24px 80px;
+    }
+    .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--accent); }
+    .container { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px; }
+    .section-card {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .pill.active {
+      border-color: var(--accent-deep);
+      color: var(--accent);
+      background: rgba(103, 232, 249, 0.12);
+    }
+    .watch-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .player-box {
+      height: 360px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      background: radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.22), #020509 75%);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sidebar-box {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ep-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ep-row.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(103, 232, 249, 0.12);
+    }
+    .schedule-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat-box {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      padding: 16px;
+    }
+    @media (max-width: 900px) {
+      .watch-grid, .schedule-grid, .stat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. Dedicated Anime Watch Room (/watch/:id) -->
+    <section class="section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <span class="pill active">CAP-1 · DEDICATED ANIME WATCH ROOM (/watch/:id)</span>
+          <h2 style="font-size:24px;font-weight:800;margin-top:8px;">Solo Leveling: Arise from the <span class="serif">Shadow</span> · Episode 14</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="pill active">Lights Off</span>
+          <span class="pill">Theater Mode</span>
+          <span class="pill active">Auto-Next: ON</span>
+          <span class="pill active">Skip Intro: ON</span>
+        </div>
+      </div>
+
+      <div class="watch-grid">
+        <div class="player-box">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill active">SERVER: YUME-HD</span>
+            <span class="pill">VidStream</span>
+            <span class="pill">MegaCloud</span>
+            <span class="pill active">JP SUB</span>
+            <span class="pill">EN DUB</span>
+            <span class="pill active">1080p HD</span>
+          </div>
+          <div style="text-align:center;">
+            <p style="font-size:22px;font-weight:800;">▶ Streaming Episode 14: Monarch of Shadows</p>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">12:40 / 24:00 · Intro Auto-Skipped (01:30)</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+            <span>← Prev Episode (Ep 13)</span>
+            <span>Next Episode (Ep 15) →</span>
+          </div>
+        </div>
+
+        <div class="sidebar-box">
+          <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Episodes (12–16)</p>
+          <div class="ep-row"><span>Ep 12 · Demon Castle Floor 100</span><span>24:00</span></div>
+          <div class="ep-row"><span>Ep 13 · Return to Jeju Island</span><span>24:00</span></div>
+          <div class="ep-row active"><span>Ep 14 · Monarch of Shadows</span><span>PLAYING</span></div>
+          <div class="ep-row"><span>Ep 15 · Exchange across the Gate</span><span>24:00</span></div>
+          <div class="ep-row"><span>Ep 16 · National Level Hunter</span><span>24:00</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Dedicated Manga & Webtoon Reader Room (/read/:id) -->
+    <section class="section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <span class="pill active">CAP-2 · DEDICATED MANGA &amp; WEBTOON READER (/read/:id)</span>
+          <h2 style="font-size:24px;font-weight:800;margin-top:8px;">Omniscient Reader’s <span class="serif">Viewpoint</span> · Chapter 218</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="pill active">Vertical Webtoon</span>
+          <span class="pill">Single Page</span>
+          <span class="pill active">Zoom: 100%</span>
+          <span class="pill">125%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Weekly Simulcast Schedule (CAP-3) & Spoiler-Guarded Comments (CAP-5) -->
+    <section class="section-card">
+      <div>
+        <span class="pill active">CAP-3 &amp; CAP-5 · WEEKLY SIMULCAST SCHEDULE &amp; SPOILER-GUARDED COMMENTS</span>
+        <h2 style="font-size:22px;font-weight:800;margin-top:8px;">Weekly <span class="serif">Simulcast</span> Schedule (Mon – Sun)</h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="pill">Mon</span><span class="pill">Tue</span><span class="pill">Wed</span><span class="pill">Thu</span><span class="pill">Fri</span><span class="pill active">Sat</span><span class="pill">Sun</span>
+      </div>
+      <div class="schedule-grid">
+        <div class="stat-box"><p style="color:var(--accent);font-size:11px;font-weight:700;">23:30 JST · EPISODE 15</p><p style="font-weight:700;margin-top:4px;">Solo Leveling: Arise from the Shadow</p></div>
+        <div class="stat-box"><p style="color:var(--accent);font-size:11px;font-weight:700;">22:00 JST · CHAPTER 219</p><p style="font-weight:700;margin-top:4px;">Omniscient Reader’s Viewpoint</p></div>
+        <div class="stat-box"><p style="color:var(--accent);font-size:11px;font-weight:700;">24:00 JST · EPISODE 13</p><p style="font-weight:700;margin-top:4px;">Dandadan: Paranormal Overture</p></div>
+      </div>
+    </section>
+
+    <!-- 4. User Profile & Multi-Status Watchlist Hub (/profile, CAP-7) -->
+    <section class="section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <span class="pill active">CAP-7 · PROFILE &amp; MULTI-STATUS WATCHLIST HUB (/profile)</span>
+          <h2 style="font-size:24px;font-weight:800;margin-top:8px;">Minh Nguyen’s <span class="serif">Library</span> &amp; Tracker Sync</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="pill active">Sync AniList</span>
+          <span class="pill active">Sync MyAnimeList</span>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><p style="font-size:11px;color:var(--muted);">EPISODES WATCHED</p><p style="font-size:24px;font-weight:800;color:var(--accent);">142</p></div>
+        <div class="stat-box"><p style="font-size:11px;color:var(--muted);">CHAPTERS READ</p><p style="font-size:24px;font-weight:800;color:var(--accent);">318</p></div>
+        <div class="stat-box"><p style="font-size:11px;color:var(--muted);">SAVED IN WATCHLIST</p><p style="font-size:24px;font-weight:800;">5</p></div>
+        <div class="stat-box"><p style="font-size:11px;color:var(--muted);">COMPLETED TITLES</p><p style="font-size:24px;font-weight:800;">2</p></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
