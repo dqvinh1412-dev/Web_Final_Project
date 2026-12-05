@@ -18,8 +18,9 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { CommentsAndRelatedSection } from '../components/media/CommentsAndRelatedSection'
 import { BrandWordmark } from '../components/ui/auth-primitives'
 import { WATCHLIST_STATUS_LABELS } from '../services/catalogData'
+import { fetchEpisodeMetadata } from '../services/episodeService'
 import { getMediaItemById, useCatalogStore } from '../store/catalogStore'
-import type { WatchlistTrackingStatus } from '../types/catalog'
+import type { MediaEpisode, WatchlistTrackingStatus } from '../types/catalog'
 
 const STREAM_SERVERS = ['Yume-HD', 'VidStream', 'MegaCloud'] as const
 const VIDEO_QUALITIES = ['1080p', '4K', '720p'] as const
@@ -56,6 +57,36 @@ export function WatchAnimePage() {
   const [skipIntro, setSkipIntro] = useState(skipIntroDefault)
   const [isPlaying, setIsPlaying] = useState(true)
   const [episodeFilterQuery, setEpisodeFilterQuery] = useState('')
+  const [episodeMetadata, setEpisodeMetadata] = useState<{
+    itemId: string
+    episodes: MediaEpisode[]
+  } | null>(null)
+
+  useEffect(() => {
+    if (!item) return
+    let cancelled = false
+
+    void fetchEpisodeMetadata(item).then((episodes) => {
+      if (!cancelled && episodes) {
+        setEpisodeMetadata({ itemId: item.id, episodes })
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [item])
+
+  const resolvedEpisodes = useMemo(
+    () =>
+      episodeMetadata && episodeMetadata.itemId === item?.id
+        ? episodeMetadata.episodes
+        : item?.episodes ?? [],
+    [episodeMetadata, item],
+  )
+  const isLoadingEpisodes =
+    Boolean(item && item.kind === 'anime' && item.id !== 'morevna-demo') &&
+    episodeMetadata?.itemId !== item?.id
 
   useEffect(() => {
     if (!item) return
@@ -65,27 +96,27 @@ export function WatchAnimePage() {
   const filteredEpisodes = useMemo(() => {
     if (!item) return []
     const q = episodeFilterQuery.trim().toLowerCase()
-    if (!q) return item.episodes
-    return item.episodes.filter(
+    if (!q) return resolvedEpisodes
+    return resolvedEpisodes.filter(
       (ep) =>
         String(ep.number).includes(q) || ep.title.toLowerCase().includes(q),
     )
-  }, [episodeFilterQuery, item])
+  }, [episodeFilterQuery, item, resolvedEpisodes])
 
   if (!item) {
     return <Navigate to="/" replace />
   }
 
-  const currentEpisodeIndex = item.episodes.findIndex(
+  const currentEpisodeIndex = resolvedEpisodes.findIndex(
     (ep) => ep.number === activeEpisodeNumber,
   )
   const currentEpisode =
-    item.episodes[currentEpisodeIndex] ?? item.episodes[0]
+    resolvedEpisodes[currentEpisodeIndex] ?? resolvedEpisodes[0]
   const prevEpisode =
-    currentEpisodeIndex > 0 ? item.episodes[currentEpisodeIndex - 1] : null
+    currentEpisodeIndex > 0 ? resolvedEpisodes[currentEpisodeIndex - 1] : null
   const nextEpisode =
-    currentEpisodeIndex >= 0 && currentEpisodeIndex < item.episodes.length - 1
-      ? item.episodes[currentEpisodeIndex + 1]
+    currentEpisodeIndex >= 0 && currentEpisodeIndex < resolvedEpisodes.length - 1
+      ? resolvedEpisodes[currentEpisodeIndex + 1]
       : null
 
   const currentTrackingStatus = watchlistStatusById[item.id] ?? ''
@@ -505,7 +536,7 @@ export function WatchAnimePage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#EEF6FA]">
-                  Episodes ({item.episodes.length})
+                  Episodes ({isLoadingEpisodes ? '…' : resolvedEpisodes.length})
                 </h2>
                 <span className="text-xs font-semibold text-[#67E8F9]">
                   {item.qualityBadge}
