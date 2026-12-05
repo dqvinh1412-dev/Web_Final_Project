@@ -46,7 +46,9 @@ export function WatchAnimePage() {
   const [activeQuality, setActiveQuality] =
     useState<(typeof VIDEO_QUALITIES)[number]>('1080p')
   const [playerEngine, setPlayerEngine] = useState<'html5' | 'youtube'>(
-    item?.videoSource.playbackMode === 'full' ? 'html5' : 'youtube',
+    item?.videoSource.playbackMode === 'full' && item.videoSource.directVideoUrl
+      ? 'html5'
+      : 'youtube',
   )
   const [isLightsOff, setIsLightsOff] = useState(false)
   const [isTheaterMode, setIsTheaterMode] = useState(false)
@@ -88,7 +90,11 @@ export function WatchAnimePage() {
 
   const currentTrackingStatus = watchlistStatusById[item.id] ?? ''
   const playbackMode = item.videoSource.playbackMode ?? 'trailer'
-  const canPlayFullVideo = playbackMode === 'full' && Boolean(item.videoSource.directVideoUrl)
+  const canPlayFullVideo =
+    playbackMode === 'full' &&
+    Boolean(item.videoSource.directVideoUrl || item.videoSource.youtubeEmbedUrl)
+  const hasEmbeddableFullVideo =
+    canPlayFullVideo && Boolean(item.videoSource.youtubeEmbedUrl)
   const canPlayTrailer = playbackMode === 'trailer' && Boolean(item.videoSource.youtubeEmbedUrl)
   const hasEmbeddableTrailer =
     canPlayTrailer && !item.videoSource.youtubeEmbedUrl.includes('listType=search')
@@ -240,8 +246,15 @@ export function WatchAnimePage() {
                   {canPlayFullVideo ? (
                     <button
                       type="button"
-                      aria-pressed={playerEngine === 'html5'}
-                      onClick={() => setPlayerEngine('html5')}
+                      aria-pressed={
+                        playerEngine ===
+                        (item.videoSource.directVideoUrl ? 'html5' : 'youtube')
+                      }
+                      onClick={() =>
+                        setPlayerEngine(
+                          item.videoSource.directVideoUrl ? 'html5' : 'youtube',
+                        )
+                      }
                       className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
                         playerEngine === 'html5'
                           ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
@@ -272,7 +285,7 @@ export function WatchAnimePage() {
 
               {/* Real HTML5 Video Element OR Official YouTube Embed Iframe */}
               <div className="relative aspect-video w-full bg-[#020509]">
-                {playerEngine === 'html5' && canPlayFullVideo ? (
+                {playerEngine === 'html5' && item.videoSource.directVideoUrl ? (
                   <video
                     ref={videoRef}
                     key={`${item.id}-${activeEpisodeNumber}-${activeServer}`}
@@ -287,7 +300,7 @@ export function WatchAnimePage() {
                     }}
                     className="h-full w-full object-cover"
                   />
-                ) : hasEmbeddableTrailer ? (
+                ) : hasEmbeddableFullVideo || hasEmbeddableTrailer ? (
                   <iframe
                     title={`${item.title} official trailer`}
                     src={item.videoSource.youtubeEmbedUrl}
