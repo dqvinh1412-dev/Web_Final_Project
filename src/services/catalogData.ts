@@ -1046,9 +1046,9 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
       unitLabel: 'Episode 1 · Morevna Demo',
       audio: 'SUB',
       releasedAgo: 'Open Movie',
-      durationOrPages: '12m',
+      durationOrPages: '5m 37s',
     },
-    episodes: [{ number: 1, title: 'Morevna Demo', duration: '12:00' }],
+    episodes: [{ number: 1, title: 'Morevna Demo', duration: '05:37' }],
   },
 ]
 
