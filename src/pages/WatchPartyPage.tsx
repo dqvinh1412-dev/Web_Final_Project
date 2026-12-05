@@ -127,14 +127,28 @@ export function WatchPartyPage() {
               </div>
 
               <div className="relative aspect-video bg-[#020509]">
-                <video
-                  key={activeRoom.roomCode}
-                  src={activeMedia.videoSource.directVideoUrl}
-                  poster={activeMedia.posterUrl}
-                  controls
-                  playsInline
-                  className="h-full w-full object-cover"
-                />
+                {activeMedia.videoSource.directVideoUrl ? (
+                  <video
+                    key={activeRoom.roomCode}
+                    src={activeMedia.videoSource.directVideoUrl}
+                    poster={activeMedia.posterUrl}
+                    controls
+                    playsInline
+                    className="h-full w-full object-cover"
+                  />
+                ) : activeMedia.videoSource.youtubeEmbedUrl ? (
+                  <iframe
+                    title={`${activeMedia.title} official trailer`}
+                    src={activeMedia.videoSource.youtubeEmbedUrl}
+                    className="h-full w-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center px-6 text-center text-xs font-semibold text-[#8FA3B3]">
+                    This title has no playable video source.
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">

@@ -45,7 +45,9 @@ export function WatchAnimePage() {
   const [activeAudio, setActiveAudio] = useState<'SUB' | 'DUB'>('SUB')
   const [activeQuality, setActiveQuality] =
     useState<(typeof VIDEO_QUALITIES)[number]>('1080p')
-  const [playerEngine, setPlayerEngine] = useState<'html5' | 'youtube'>('html5')
+  const [playerEngine, setPlayerEngine] = useState<'html5' | 'youtube'>(
+    item?.videoSource.playbackMode === 'full' ? 'html5' : 'youtube',
+  )
   const [isLightsOff, setIsLightsOff] = useState(false)
   const [isTheaterMode, setIsTheaterMode] = useState(false)
   const [autoNext, setAutoNext] = useState(autoNextDefault)
@@ -85,6 +87,9 @@ export function WatchAnimePage() {
       : null
 
   const currentTrackingStatus = watchlistStatusById[item.id] ?? ''
+  const playbackMode = item.videoSource.playbackMode ?? 'trailer'
+  const canPlayFullVideo = playbackMode === 'full' && Boolean(item.videoSource.directVideoUrl)
+  const canPlayTrailer = playbackMode === 'trailer' && Boolean(item.videoSource.youtubeEmbedUrl)
 
   const handleTogglePlayPause = () => {
     setIsPlaying((prev) => {
@@ -228,40 +233,44 @@ export function WatchAnimePage() {
                   </span>
                 </div>
 
-                {/* Switch between Real HTML5 Video & Official YouTube PV Embed */}
+                {/* Switch between full open video and official trailer embed */}
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-pressed={playerEngine === 'html5'}
-                    onClick={() => setPlayerEngine('html5')}
-                    className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
-                      playerEngine === 'html5'
-                        ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
-                        : 'border-[#1B2938] bg-[#0A1017] text-[#8FA3B3]'
-                    }`}
-                  >
-                    <Film className="h-3 w-3" aria-hidden="true" />
-                    <span>Direct Video Stream</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={playerEngine === 'youtube'}
-                    onClick={() => setPlayerEngine('youtube')}
-                    className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
-                      playerEngine === 'youtube'
-                        ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
-                        : 'border-[#1B2938] bg-[#0A1017] text-[#8FA3B3]'
-                    }`}
-                  >
-                    <Tv className="h-3 w-3" aria-hidden="true" />
-                    <span>YouTube PV Embed</span>
-                  </button>
+                  {canPlayFullVideo ? (
+                    <button
+                      type="button"
+                      aria-pressed={playerEngine === 'html5'}
+                      onClick={() => setPlayerEngine('html5')}
+                      className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
+                        playerEngine === 'html5'
+                          ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
+                          : 'border-[#1B2938] bg-[#0A1017] text-[#8FA3B3]'
+                      }`}
+                    >
+                      <Film className="h-3 w-3" aria-hidden="true" />
+                      <span>Full Episode</span>
+                    </button>
+                  ) : null}
+                  {canPlayTrailer ? (
+                    <button
+                      type="button"
+                      aria-pressed={playerEngine === 'youtube'}
+                      onClick={() => setPlayerEngine('youtube')}
+                      className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
+                        playerEngine === 'youtube'
+                          ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
+                          : 'border-[#1B2938] bg-[#0A1017] text-[#8FA3B3]'
+                      }`}
+                    >
+                      <Tv className="h-3 w-3" aria-hidden="true" />
+                      <span>Official Trailer</span>
+                    </button>
+                  ) : null}
                 </div>
               </div>
 
               {/* Real HTML5 Video Element OR Official YouTube Embed Iframe */}
               <div className="relative aspect-video w-full bg-[#020509]">
-                {playerEngine === 'html5' ? (
+                {playerEngine === 'html5' && canPlayFullVideo ? (
                   <video
                     ref={videoRef}
                     key={`${item.id}-${activeEpisodeNumber}-${activeServer}`}
@@ -276,14 +285,24 @@ export function WatchAnimePage() {
                     }}
                     className="h-full w-full object-cover"
                   />
-                ) : (
+                ) : canPlayTrailer ? (
                   <iframe
-                    title={`${item.title} Official Trailer Embed`}
+                    title={`${item.title} official trailer`}
                     src={item.videoSource.youtubeEmbedUrl}
                     className="h-full w-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
+                ) : (
+                  <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+                    <Film className="h-10 w-10 text-[#67E8F9]" aria-hidden="true" />
+                    <p className="max-w-md text-sm font-semibold text-[#EEF6FA]">
+                      Full episode playback is not available for this title.
+                    </p>
+                    <p className="max-w-md text-xs text-[#8FA3B3]">
+                      This demo only plays full video from an openly licensed source or embeds an official trailer.
+                    </p>
+                  </div>
                 )}
               </div>
 
@@ -296,7 +315,9 @@ export function WatchAnimePage() {
                     </h2>
                     <p className="text-xs text-[#67E8F9]">
                       {skipIntro ? 'Intro Auto-Skipped (01:30) · ' : ''}
-                      Stream Endpoint: {item.videoSource.hlsStreamDescriptor}
+                      {canPlayFullVideo
+                        ? `Full episode · ${item.videoSource.providerName}`
+                        : 'Official trailer mode · Full episode source unavailable'}
                     </p>
                   </div>
 
@@ -351,6 +372,26 @@ export function WatchAnimePage() {
                 </div>
               </div>
             </div>
+
+            {item.videoSource.attribution ? (
+              <p className="mt-3 text-xs leading-5 text-[#8FA3B3]">
+                {item.videoSource.attribution}
+                {item.videoSource.licenseName ? ` · ${item.videoSource.licenseName}` : ''}
+                {item.videoSource.sourcePage ? (
+                  <>
+                    {' · '}
+                    <a
+                      href={item.videoSource.sourcePage}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#67E8F9] underline underline-offset-2"
+                    >
+                      Source
+                    </a>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
 
             {/* Broadcast Server, Audio & Quality Control Deck */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1B2938] bg-[#0A1017] p-4">

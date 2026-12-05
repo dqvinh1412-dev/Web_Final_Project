@@ -4,6 +4,7 @@ export type MediaStatus = 'AIRING' | 'COMPLETED' | 'RELEASING'
 export type AudioFilter = 'ALL' | 'SUB' | 'DUB' | 'MANGA'
 export type HubNavTab = 'home' | 'anime' | 'manga' | 'trending' | 'watchlist'
 export type WeekdayShort = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'
+export type PlaybackMode = 'full' | 'trailer' | 'unavailable'
 export type WatchlistTrackingStatus =
   | 'watching'
   | 'plan_to_watch'
@@ -48,6 +49,10 @@ export interface MediaVideoSource {
   directVideoUrl: string
   youtubeEmbedUrl: string
   hlsStreamDescriptor: string
+  playbackMode?: PlaybackMode
+  attribution?: string
+  licenseName?: string
+  sourcePage?: string
 }
 
 export interface MediaItem {

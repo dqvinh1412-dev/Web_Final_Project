@@ -67,7 +67,7 @@ const DEFAULT_MANGA_PANELS: MangaPagePanel[] = [
   },
 ]
 
-export const CATALOG_ITEMS: MediaItem[] = [
+const RAW_CATALOG_ITEMS: MediaItem[] = [
   {
     id: 'solo-leveling-s2',
     title: 'Solo Leveling: Arise from the Shadow',
@@ -1007,7 +1007,71 @@ export const CATALOG_ITEMS: MediaItem[] = [
     ],
     mangaPages: DEFAULT_MANGA_PANELS,
   },
+  {
+    id: 'morevna-demo',
+    title: 'Morevna: Open Anime Demo',
+    nativeTitle: 'Morevna: The Beautiful Queen Marya',
+    kind: 'anime',
+    format: 'ONA',
+    status: 'COMPLETED',
+    releaseYear: 2012,
+    season: 'SUMMER',
+    rating: '8.4',
+    qualityBadge: '1080p HD',
+    subCount: 1,
+    dubCount: 0,
+    genres: ['Adventure', 'Sci-Fi', 'Fantasy'],
+    studio: 'Morevna Project',
+    synopsis:
+      'An open-source 2D anime demo inspired by the Russian fairy tale Marya Morevna, created with free software and released for sharing and remixing.',
+    accentGradient: 'from-[#2B1A45] via-[#15233A] to-[#050810]',
+    posterUrl: '/hero.png',
+    bannerUrl: '/hero.png',
+    videoSource: {
+      providerName: 'Morevna Project · Open Anime',
+      directVideoUrl:
+        'https://archive.org/download/TheBeautifulQueenMaryaMorevnaDemo/demo-20121110-final-1920x1080.mp4',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
+      playbackMode: 'full',
+      attribution: 'Morevna Project / Konstantin Dmitriev',
+      licenseName: 'Creative Commons Attribution 3.0 (visuals)',
+      sourcePage: 'https://morevnaproject.org/anime/demo/',
+    },
+    airingDay: 'Sat',
+    airingTimeJst: '20:00 JST',
+    trendingRank: 21,
+    latestRelease: {
+      unitNumber: 1,
+      unitLabel: 'Episode 1 · Morevna Demo',
+      audio: 'SUB',
+      releasedAgo: 'Open Movie',
+      durationOrPages: '12m',
+    },
+    episodes: [{ number: 1, title: 'Morevna Demo', duration: '12:00' }],
+  },
 ]
+
+// Current commercial anime use official-trailer mode. The full playable demo
+// is the openly licensed Morevna item above; no third-party stream URLs are
+// exposed to the player.
+export const CATALOG_ITEMS: MediaItem[] = RAW_CATALOG_ITEMS.map((item) => {
+  if (item.kind !== 'anime' || item.id === 'morevna-demo') return item
+
+  return {
+    ...item,
+    videoSource: {
+      ...item.videoSource,
+      providerName: 'Official Trailer Embed',
+      directVideoUrl: '',
+      hlsStreamDescriptor: '',
+      playbackMode: 'trailer',
+      attribution: 'Trailer belongs to its respective copyright holder',
+      licenseName: 'YouTube embedded player terms',
+      sourcePage: item.videoSource.youtubeEmbedUrl,
+    },
+  }
+})
 
 export const DEFAULT_CONTINUE_WATCHING: ContinueWatchingItem[] = [
   {

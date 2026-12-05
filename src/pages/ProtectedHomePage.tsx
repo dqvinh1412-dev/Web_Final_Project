@@ -1383,14 +1383,28 @@ export function ProtectedHomePage() {
               <div className="my-4 flex flex-col items-center justify-center text-center">
                 {activeModalItem.kind === 'anime' ? (
                   <div className="mb-3 aspect-video w-full max-w-2xl overflow-hidden rounded-xl border border-[#1B2938] bg-[#020509]">
-                    <video
-                      key={`${activeModalItem.id}-${activeUnitNumber}`}
-                      src={activeModalItem.videoSource.directVideoUrl}
-                      poster={activeModalItem.posterUrl}
-                      controls
-                      playsInline
-                      className="h-full w-full object-cover"
-                    />
+                    {activeModalItem.videoSource.directVideoUrl ? (
+                      <video
+                        key={`${activeModalItem.id}-${activeUnitNumber}`}
+                        src={activeModalItem.videoSource.directVideoUrl}
+                        poster={activeModalItem.posterUrl}
+                        controls
+                        playsInline
+                        className="h-full w-full object-cover"
+                      />
+                    ) : activeModalItem.videoSource.youtubeEmbedUrl ? (
+                      <iframe
+                        title={`${activeModalItem.title} official trailer`}
+                        src={activeModalItem.videoSource.youtubeEmbedUrl}
+                        className="h-full w-full border-0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center px-6 text-center text-xs font-semibold text-[#8FA3B3]">
+                        Full episode source unavailable for this title.
+                      </div>
+                    )}
                   </div>
                 ) : null}
                 <button
@@ -1409,7 +1423,9 @@ export function ProtectedHomePage() {
                   {isPlayingStream
                     ? activeModalItem.kind === 'manga'
                       ? `Vertical Webtoon Reader Active (${activeModalItem.videoSource.providerName})`
-                      : `Streaming 1080p ${activeAudioServer} (${activeModalItem.videoSource.providerName}) · Auto-Synced`
+                      : activeModalItem.videoSource.directVideoUrl
+                        ? `Full playback (${activeModalItem.videoSource.providerName}) · Auto-Synced`
+                        : `Official trailer (${activeModalItem.videoSource.providerName})`
                     : 'Paused'}
                 </p>
               </div>
