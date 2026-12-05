@@ -16,6 +16,11 @@ export interface MediaEpisode {
   number: number
   title: string
   duration: string
+  directVideoUrl?: string
+  youtubeEmbedUrl?: string
+  attribution?: string
+  licenseName?: string
+  sourcePage?: string
 }
 
 export interface LatestReleaseInfo {

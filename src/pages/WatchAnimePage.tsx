@@ -89,12 +89,20 @@ export function WatchAnimePage() {
       : null
 
   const currentTrackingStatus = watchlistStatusById[item.id] ?? ''
-  const playbackMode = item.videoSource.playbackMode ?? 'trailer'
+  const episodeDirectVideoUrl =
+    currentEpisode?.directVideoUrl ?? item.videoSource.directVideoUrl
+  const episodeYoutubeEmbedUrl =
+    currentEpisode?.youtubeEmbedUrl ?? item.videoSource.youtubeEmbedUrl
+  const episodePlaybackMode =
+    currentEpisode?.directVideoUrl || currentEpisode?.youtubeEmbedUrl
+      ? 'full'
+      : item.videoSource.playbackMode ?? 'trailer'
+  const playbackMode = episodePlaybackMode
   const canPlayFullVideo =
     playbackMode === 'full' &&
-    Boolean(item.videoSource.directVideoUrl || item.videoSource.youtubeEmbedUrl)
+    Boolean(episodeDirectVideoUrl || episodeYoutubeEmbedUrl)
   const hasEmbeddableFullVideo =
-    canPlayFullVideo && Boolean(item.videoSource.youtubeEmbedUrl)
+    canPlayFullVideo && Boolean(episodeYoutubeEmbedUrl)
   const canPlayTrailer = playbackMode === 'trailer' && Boolean(item.videoSource.youtubeEmbedUrl)
   const hasEmbeddableTrailer =
     canPlayTrailer && !item.videoSource.youtubeEmbedUrl.includes('listType=search')
@@ -248,11 +256,11 @@ export function WatchAnimePage() {
                       type="button"
                       aria-pressed={
                         playerEngine ===
-                        (item.videoSource.directVideoUrl ? 'html5' : 'youtube')
+                        (episodeDirectVideoUrl ? 'html5' : 'youtube')
                       }
                       onClick={() =>
                         setPlayerEngine(
-                          item.videoSource.directVideoUrl ? 'html5' : 'youtube',
+                          episodeDirectVideoUrl ? 'html5' : 'youtube',
                         )
                       }
                       className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
@@ -285,11 +293,11 @@ export function WatchAnimePage() {
 
               {/* Real HTML5 Video Element OR Official YouTube Embed Iframe */}
               <div className="relative aspect-video w-full bg-[#020509]">
-                {playerEngine === 'html5' && item.videoSource.directVideoUrl ? (
+                {playerEngine === 'html5' && episodeDirectVideoUrl ? (
                   <video
                     ref={videoRef}
                     key={`${item.id}-${activeEpisodeNumber}-${activeServer}`}
-                    src={item.videoSource.directVideoUrl}
+                    src={episodeDirectVideoUrl}
                     poster={item.posterUrl}
                     controls
                     playsInline
@@ -303,7 +311,7 @@ export function WatchAnimePage() {
                 ) : hasEmbeddableFullVideo || hasEmbeddableTrailer ? (
                   <iframe
                     title={`${item.title} official trailer`}
-                    src={item.videoSource.youtubeEmbedUrl}
+                    src={episodeYoutubeEmbedUrl}
                     className="h-full w-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -403,15 +411,17 @@ export function WatchAnimePage() {
               </div>
             </div>
 
-            {item.videoSource.attribution ? (
+            {(currentEpisode?.attribution ?? item.videoSource.attribution) ? (
               <p className="mt-3 text-xs leading-5 text-[#8FA3B3]">
-                {item.videoSource.attribution}
-                {item.videoSource.licenseName ? ` · ${item.videoSource.licenseName}` : ''}
-                {item.videoSource.sourcePage ? (
+                {currentEpisode?.attribution ?? item.videoSource.attribution}
+                {(currentEpisode?.licenseName ?? item.videoSource.licenseName)
+                  ? ` · ${currentEpisode?.licenseName ?? item.videoSource.licenseName}`
+                  : ''}
+                {(currentEpisode?.sourcePage ?? item.videoSource.sourcePage) ? (
                   <>
                     {' · '}
                     <a
-                      href={item.videoSource.sourcePage}
+                      href={currentEpisode?.sourcePage ?? item.videoSource.sourcePage}
                       target="_blank"
                       rel="noreferrer"
                       className="text-[#67E8F9] underline underline-offset-2"

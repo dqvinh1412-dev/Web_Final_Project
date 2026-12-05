@@ -1048,7 +1048,57 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
       releasedAgo: 'Open Movie',
       durationOrPages: '5m 37s',
     },
-    episodes: [{ number: 1, title: 'Morevna Demo', duration: '05:37' }],
+    episodes: [
+      {
+        number: 1,
+        title: 'Morevna Demo',
+        duration: '05:37',
+        directVideoUrl:
+          'https://archive.org/download/TheBeautifulQueenMaryaMorevnaDemo/demo-20121110-final-1920x1080.mp4',
+        attribution: 'Morevna Project / Konstantin Dmitriev',
+        licenseName: 'Creative Commons Attribution 3.0 (visuals)',
+        sourcePage: 'https://morevnaproject.org/anime/demo/',
+      },
+      {
+        number: 2,
+        title: 'Morevna Episode 3 · English',
+        duration: '10:18',
+        directVideoUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Morevna%20Episode%203.0.2%20(English).webm',
+        attribution: 'Morevna Project',
+        licenseName: 'Creative Commons Attribution 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Morevna_Episode_3.0.2_%28English%29.webm',
+      },
+      {
+        number: 3,
+        title: 'Morevna Episode 4 · English',
+        duration: '10:29',
+        youtubeEmbedUrl: 'https://www.youtube.com/embed/PqEY8hsCNcs',
+        attribution: 'Morevna Project',
+        licenseName: 'Creative Commons license',
+        sourcePage: 'https://morevnaproject.org/',
+      },
+      {
+        number: 4,
+        title: 'Pepper & Carrot Episode 6',
+        duration: '07:35',
+        directVideoUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Morevna%20Project%20-%20Pepper%26Carrot%20(animated%20comic)%20-%20Episode%206%20-%20The%20Potion%20Contest.webm',
+        attribution: 'Morevna Project / David Revoy',
+        licenseName: 'Creative Commons Attribution-ShareAlike 4.0',
+        sourcePage:
+          'https://commons.wikimedia.org/wiki/File:Morevna_Project_-_Pepper%26Carrot_%28animated_comic%29_-_Episode_6_-_The_Potion_Contest.webm',
+      },
+      {
+        number: 5,
+        title: 'The Deadline',
+        duration: '01:17',
+        youtubeEmbedUrl: 'https://www.youtube.com/embed/3dVamedBYq8',
+        attribution: 'Morevna School',
+        licenseName: 'Creative Commons Attribution 4.0',
+        sourcePage: 'https://morevnaproject.org/shorts/deadline/',
+      },
+    ],
   },
 ]
 
@@ -1195,10 +1245,14 @@ const OPEN_ANIME_ITEMS: MediaItem[] = [
   },
 ]
 
+// Kept only as historical data during the catalog migration. The public
+// catalog now exposes these works as episodes under Morevna: Open Anime Demo.
+void OPEN_ANIME_ITEMS
+
 // Current commercial anime use official-trailer mode. The full playable demo
 // is the openly licensed Morevna item above; no third-party stream URLs are
 // exposed to the player.
-export const CATALOG_ITEMS: MediaItem[] = [...RAW_CATALOG_ITEMS, ...OPEN_ANIME_ITEMS].map((item) => {
+export const CATALOG_ITEMS: MediaItem[] = RAW_CATALOG_ITEMS.map((item) => {
   if (item.kind !== 'anime' || item.videoSource.playbackMode === 'full') return item
 
   return {
