@@ -53,6 +53,7 @@ export interface MediaVideoSource {
   attribution?: string
   licenseName?: string
   sourcePage?: string
+  trailerSearchUrl?: string
 }
 
 export interface MediaItem {

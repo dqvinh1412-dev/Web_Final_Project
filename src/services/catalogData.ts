@@ -95,7 +95,7 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
       directVideoUrl:
         'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
       youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Solo+Leveling+Season+2+Official+Trailer',
+        'https://www.youtube.com/embed/F_rGE2Mt8og',
       hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/solo-leveling-s2-ep-14/master.m3u8',
     },
     airingDay: 'Sat',
@@ -1069,6 +1069,11 @@ export const CATALOG_ITEMS: MediaItem[] = RAW_CATALOG_ITEMS.map((item) => {
       attribution: 'Trailer belongs to its respective copyright holder',
       licenseName: 'YouTube embedded player terms',
       sourcePage: item.videoSource.youtubeEmbedUrl,
+      trailerSearchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(
+        item.videoSource.youtubeEmbedUrl.includes('list=')
+          ? item.videoSource.youtubeEmbedUrl.split('list=')[1]
+          : `${item.title} official trailer`,
+      )}`,
     },
   }
 })

@@ -90,6 +90,8 @@ export function WatchAnimePage() {
   const playbackMode = item.videoSource.playbackMode ?? 'trailer'
   const canPlayFullVideo = playbackMode === 'full' && Boolean(item.videoSource.directVideoUrl)
   const canPlayTrailer = playbackMode === 'trailer' && Boolean(item.videoSource.youtubeEmbedUrl)
+  const hasEmbeddableTrailer =
+    canPlayTrailer && !item.videoSource.youtubeEmbedUrl.includes('listType=search')
 
   const handleTogglePlayPause = () => {
     setIsPlaying((prev) => {
@@ -285,7 +287,7 @@ export function WatchAnimePage() {
                     }}
                     className="h-full w-full object-cover"
                   />
-                ) : canPlayTrailer ? (
+                ) : hasEmbeddableTrailer ? (
                   <iframe
                     title={`${item.title} official trailer`}
                     src={item.videoSource.youtubeEmbedUrl}
@@ -293,6 +295,21 @@ export function WatchAnimePage() {
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
+                ) : canPlayTrailer && item.videoSource.trailerSearchUrl ? (
+                  <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
+                    <Tv className="h-10 w-10 text-[#67E8F9]" aria-hidden="true" />
+                    <p className="max-w-md text-sm font-semibold text-[#EEF6FA]">
+                      The official trailer opens on YouTube.
+                    </p>
+                    <a
+                      href={item.videoSource.trailerSearchUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-[#FFFFFF] px-4 py-2 text-xs font-extrabold text-[#02060B]"
+                    >
+                      Open Official Trailer
+                    </a>
+                  </div>
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
                     <Film className="h-10 w-10 text-[#67E8F9]" aria-hidden="true" />

@@ -1392,7 +1392,8 @@ export function ProtectedHomePage() {
                         playsInline
                         className="h-full w-full object-cover"
                       />
-                    ) : activeModalItem.videoSource.youtubeEmbedUrl ? (
+                    ) : activeModalItem.videoSource.youtubeEmbedUrl &&
+                      !activeModalItem.videoSource.youtubeEmbedUrl.includes('listType=search') ? (
                       <iframe
                         title={`${activeModalItem.title} official trailer`}
                         src={activeModalItem.videoSource.youtubeEmbedUrl}
@@ -1400,6 +1401,20 @@ export function ProtectedHomePage() {
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                       />
+                    ) : activeModalItem.videoSource.trailerSearchUrl ? (
+                      <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+                        <p className="text-xs font-semibold text-[#8FA3B3]">
+                          Official trailer opens on YouTube.
+                        </p>
+                        <a
+                          href={activeModalItem.videoSource.trailerSearchUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-full bg-[#FFFFFF] px-4 py-2 text-xs font-extrabold text-[#02060B]"
+                        >
+                          Open Official Trailer
+                        </a>
+                      </div>
                     ) : (
                       <div className="flex h-full items-center justify-center px-6 text-center text-xs font-semibold text-[#8FA3B3]">
                         Full episode source unavailable for this title.
