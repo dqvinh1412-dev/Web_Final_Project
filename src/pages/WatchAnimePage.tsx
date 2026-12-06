@@ -3,17 +3,15 @@ import {
   ChevronLeft,
   ChevronRight,
   FastForward,
-  Film,
   Maximize2,
   Moon,
-  Pause,
-  Play,
   Search,
   Server,
-  Tv,
   Users,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
+import { museDandadanCandidateUrl, nextFullUnit, resolvePlayback } from '../services/playback'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { CommentsAndRelatedSection } from '../components/media/CommentsAndRelatedSection'
 import { BrandWordmark } from '../components/ui/auth-primitives'
@@ -28,17 +26,20 @@ const VIDEO_QUALITIES = ['1080p', '4K', '720p'] as const
 export function WatchAnimePage() {
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
-  const item = getMediaItemById(id ?? '')
-  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const requestedUnit = Number(searchParams.get('unit'))
+  return <WatchRoom key={id + '/' + requestedUnit} id={id ?? ''} requestedUnit={requestedUnit} />
+}
+
+function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number }) {
+  const item = getMediaItemById(id)
 
   const watchlistStatusById = useCatalogStore((s) => s.watchlistStatusById)
   const autoNextDefault = useCatalogStore((s) => s.autoNextDefault)
   const skipIntroDefault = useCatalogStore((s) => s.skipIntroDefault)
   const setWatchlistStatus = useCatalogStore((s) => s.setWatchlistStatus)
-  const recordPlaybackProgress = useCatalogStore((s) => s.recordPlaybackProgress)
 
   const initialUnit =
-    Number(searchParams.get('unit')) || item?.latestRelease.unitNumber || 1
+    requestedUnit || item?.latestRelease.unitNumber || 1
 
   const [activeEpisodeNumber, setActiveEpisodeNumber] = useState<number>(initialUnit)
   const [activeServer, setActiveServer] =
@@ -46,16 +47,10 @@ export function WatchAnimePage() {
   const [activeAudio, setActiveAudio] = useState<'SUB' | 'DUB'>('SUB')
   const [activeQuality, setActiveQuality] =
     useState<(typeof VIDEO_QUALITIES)[number]>('1080p')
-  const [playerEngine, setPlayerEngine] = useState<'html5' | 'youtube'>(
-    item?.videoSource.playbackMode === 'full' && item.videoSource.directVideoUrl
-      ? 'html5'
-      : 'youtube',
-  )
   const [isLightsOff, setIsLightsOff] = useState(false)
   const [isTheaterMode, setIsTheaterMode] = useState(false)
   const [autoNext, setAutoNext] = useState(autoNextDefault)
   const [skipIntro, setSkipIntro] = useState(skipIntroDefault)
-  const [isPlaying, setIsPlaying] = useState(true)
   const [episodeFilterQuery, setEpisodeFilterQuery] = useState('')
   const [episodeMetadata, setEpisodeMetadata] = useState<{
     itemId: string
@@ -88,11 +83,6 @@ export function WatchAnimePage() {
     Boolean(item && item.kind === 'anime' && item.id !== 'morevna-demo') &&
     episodeMetadata?.itemId !== item?.id
 
-  useEffect(() => {
-    if (!item) return
-    recordPlaybackProgress(item, activeEpisodeNumber, activeAudio)
-  }, [activeAudio, activeEpisodeNumber, item, recordPlaybackProgress])
-
   const filteredEpisodes = useMemo(() => {
     if (!item) return []
     const q = episodeFilterQuery.trim().toLowerCase()
@@ -110,8 +100,7 @@ export function WatchAnimePage() {
   const currentEpisodeIndex = resolvedEpisodes.findIndex(
     (ep) => ep.number === activeEpisodeNumber,
   )
-  const currentEpisode =
-    resolvedEpisodes[currentEpisodeIndex] ?? resolvedEpisodes[0]
+  const currentEpisode = resolvedEpisodes[currentEpisodeIndex]
   const prevEpisode =
     currentEpisodeIndex > 0 ? resolvedEpisodes[currentEpisodeIndex - 1] : null
   const nextEpisode =
@@ -120,37 +109,8 @@ export function WatchAnimePage() {
       : null
 
   const currentTrackingStatus = watchlistStatusById[item.id] ?? ''
-  const episodeDirectVideoUrl =
-    currentEpisode?.directVideoUrl ?? item.videoSource.directVideoUrl
-  const episodeYoutubeEmbedUrl =
-    currentEpisode?.youtubeEmbedUrl ?? item.videoSource.youtubeEmbedUrl
-  const episodePlaybackMode =
-    currentEpisode?.directVideoUrl || currentEpisode?.youtubeEmbedUrl
-      ? 'full'
-      : item.videoSource.playbackMode ?? 'trailer'
-  const playbackMode = episodePlaybackMode
-  const canPlayFullVideo =
-    playbackMode === 'full' &&
-    Boolean(episodeDirectVideoUrl || episodeYoutubeEmbedUrl)
-  const hasEmbeddableFullVideo =
-    canPlayFullVideo && Boolean(episodeYoutubeEmbedUrl)
-  const canPlayTrailer = playbackMode === 'trailer' && Boolean(item.videoSource.youtubeEmbedUrl)
-  const hasEmbeddableTrailer =
-    canPlayTrailer && !item.videoSource.youtubeEmbedUrl.includes('listType=search')
-
-  const handleTogglePlayPause = () => {
-    setIsPlaying((prev) => {
-      const next = !prev
-      if (videoRef.current) {
-        if (next) {
-          void videoRef.current.play().catch(() => {})
-        } else {
-          videoRef.current.pause()
-        }
-      }
-      return next
-    })
-  }
+  const source = resolvePlayback(item, activeEpisodeNumber)
+  const label = source.mode === 'full' ? 'Full Episode' : source.mode === 'trailer' ? 'Official Trailer' : 'Unavailable'
 
   return (
     <div
@@ -273,106 +233,22 @@ export function WatchAnimePage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2938]/80 bg-[#020509]/85 px-5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full border border-[#67E8F9]/40 bg-[#0F1823] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#67E8F9]">
-                    NOW STREAMING · EPISODE {activeEpisodeNumber}
+                    {item.id === 'morevna-demo' ? 'Collection' : 'Episode ' + activeEpisodeNumber}
                   </span>
                   <span className="rounded-full border border-[#1B2938] bg-[#0A1017] px-3 py-1 text-xs font-bold text-[#EEF6FA]">
                     {activeServer} · {activeQuality} · {activeAudio}
                   </span>
                 </div>
 
-                {/* Switch between full open video and official trailer embed */}
-                <div className="flex items-center gap-1.5">
-                  {canPlayFullVideo ? (
-                    <button
-                      type="button"
-                      aria-pressed={
-                        playerEngine ===
-                        (episodeDirectVideoUrl ? 'html5' : 'youtube')
-                      }
-                      onClick={() =>
-                        setPlayerEngine(
-                          episodeDirectVideoUrl ? 'html5' : 'youtube',
-                        )
-                      }
-                      className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
-                        playerEngine === 'html5'
-                          ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
-                          : 'border-[#1B2938] bg-[#0A1017] text-[#8FA3B3]'
-                      }`}
-                    >
-                      <Film className="h-3 w-3" aria-hidden="true" />
-                      <span>Full Episode</span>
-                    </button>
-                  ) : null}
-                  {canPlayTrailer ? (
-                    <button
-                      type="button"
-                      aria-pressed={playerEngine === 'youtube'}
-                      onClick={() => setPlayerEngine('youtube')}
-                      className={`auth-transition inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
-                        playerEngine === 'youtube'
-                          ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
-                          : 'border-[#1B2938] bg-[#0A1017] text-[#8FA3B3]'
-                      }`}
-                    >
-                      <Tv className="h-3 w-3" aria-hidden="true" />
-                      <span>Official Trailer</span>
-                    </button>
-                  ) : null}
-                </div>
+                <span className="text-xs font-bold text-cyan-300">{label}</span>
               </div>
 
               {/* Real HTML5 Video Element OR Official YouTube Embed Iframe */}
               <div className="relative aspect-video w-full bg-[#020509]">
-                {playerEngine === 'html5' && episodeDirectVideoUrl ? (
-                  <video
-                    ref={videoRef}
-                    key={`${item.id}-${activeEpisodeNumber}-${activeServer}`}
-                    src={episodeDirectVideoUrl}
-                    poster={item.posterUrl}
-                    controls
-                    playsInline
-                    onEnded={() => {
-                      if (autoNext && nextEpisode) {
-                        setActiveEpisodeNumber(nextEpisode.number)
-                      }
-                    }}
-                    className="h-full w-full object-cover"
-                  />
-                ) : hasEmbeddableFullVideo || hasEmbeddableTrailer ? (
-                  <iframe
-                    title={`${item.title} official trailer`}
-                    src={episodeYoutubeEmbedUrl}
-                    className="h-full w-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : canPlayTrailer && item.videoSource.trailerSearchUrl ? (
-                  <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
-                    <Tv className="h-10 w-10 text-[#67E8F9]" aria-hidden="true" />
-                    <p className="max-w-md text-sm font-semibold text-[#EEF6FA]">
-                      The official trailer opens on YouTube.
-                    </p>
-                    <a
-                      href={item.videoSource.trailerSearchUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-[#FFFFFF] px-4 py-2 text-xs font-extrabold text-[#02060B]"
-                    >
-                      Open Official Trailer
-                    </a>
-                  </div>
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
-                    <Film className="h-10 w-10 text-[#67E8F9]" aria-hidden="true" />
-                    <p className="max-w-md text-sm font-semibold text-[#EEF6FA]">
-                      Full episode playback is not available for this title.
-                    </p>
-                    <p className="max-w-md text-xs text-[#8FA3B3]">
-                      This demo only plays full video from an openly licensed source or embeds an official trailer.
-                    </p>
-                  </div>
-                )}
+                <PlaybackPlayer item={item} unit={activeEpisodeNumber} onFullEnded={() => {
+                  const next = nextFullUnit(item, activeEpisodeNumber, nextEpisode?.number)
+                  if (autoNext && next) setActiveEpisodeNumber(next)
+                }} />
               </div>
 
               {/* Episode Meta Bar & Prev / Next Episode Controls */}
@@ -380,34 +256,10 @@ export function WatchAnimePage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-extrabold text-[#EEF6FA] sm:text-lg">
-                      Episode {activeEpisodeNumber}: {currentEpisode?.title}
+                      {item.id === 'morevna-demo' ? currentEpisode?.title : `Episode ${activeEpisodeNumber}: ${currentEpisode?.title ?? ''}`}
                     </h2>
-                    <p className="text-xs text-[#67E8F9]">
-                      {skipIntro ? 'Intro Auto-Skipped (01:30) · ' : ''}
-                      {canPlayFullVideo
-                        ? `Full episode · ${item.videoSource.providerName}`
-                        : 'Official trailer mode · Full episode source unavailable'}
-                    </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleTogglePlayPause}
-                    aria-label={isPlaying ? 'Pause episode' : 'Play episode'}
-                    className="auth-transition inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#38BDF8]/50 bg-[#0F1823] px-3.5 text-xs font-bold text-[#67E8F9]"
-                  >
-                    {isPlaying ? (
-                      <>
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Pause</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Play</span>
-                      </>
-                    )}
-                  </button>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1B2938]/80 pt-3">
@@ -424,7 +276,7 @@ export function WatchAnimePage() {
                   </button>
 
                   <span className="text-xs font-semibold text-[#8FA3B3]">
-                    Duration: {currentEpisode?.duration ?? '24:00'}
+                    {source.mode === 'full' && currentEpisode ? `Duration: ${currentEpisode.duration}` : null}
                   </span>
 
                   <button
@@ -442,6 +294,12 @@ export function WatchAnimePage() {
               </div>
             </div>
 
+            {item.id === 'dandadan-overture' && (
+              <a href={museDandadanCandidateUrl} target="_blank" rel="noreferrer"
+                className="mt-3 inline-block text-xs text-cyan-300 underline">
+                Muse Việt Nam · Episode 1 on YouTube
+              </a>
+            )}
             {(currentEpisode?.attribution ?? item.videoSource.attribution) ? (
               <p className="mt-3 text-xs leading-5 text-[#8FA3B3]">
                 {currentEpisode?.attribution ?? item.videoSource.attribution}
@@ -573,7 +431,7 @@ export function WatchAnimePage() {
                       }`}
                     >
                       <span className="truncate font-bold">
-                        Ep {ep.number} · {ep.title}
+                        {item.id === 'morevna-demo' ? ep.title : `Ep ${ep.number} · ${ep.title}`}
                       </span>
                       <span className="ml-2 shrink-0 text-[11px] text-[#8FA3B3]">
                         {ep.duration}

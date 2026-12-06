@@ -74,7 +74,9 @@ describe('Anime Sub — Platform Experience Suite (SPEC-platform-experience CAP-
       name: /Ep 15 · Exchange across the Gate/i,
     })
     await user.click(ep15SidebarBtn)
-    expect(screen.getByText(/NOW STREAMING · EPISODE 15/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Episode 15: Exchange across the Gate/i })).toBeInTheDocument()
+    expect(screen.getByText('Official Trailer')).toBeInTheDocument()
+    expect(useCatalogStore.getState().continueWatching.find(row => row.mediaId === 'solo-leveling-s2')?.unitNumber).toBe(14)
 
     const commentInput = screen.getByLabelText(/add a comment or review/i)
     await user.type(commentInput, 'Shadow Monarch Beru awakening is legendary!')

@@ -93,6 +93,8 @@ export interface MediaItem {
 }
 
 export interface ContinueWatchingItem {
+  positionSeconds?: number
+  durationSeconds?: number
   mediaId: string
   unitNumber: number
   meta: string

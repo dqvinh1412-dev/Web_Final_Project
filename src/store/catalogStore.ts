@@ -163,6 +163,7 @@ interface CatalogState {
     item: MediaItem,
     unitNumber: number,
     audioMode?: 'SUB' | 'DUB' | 'MANGA',
+    sample?: { seconds: number; duration: number },
   ) => void
   removeFromContinueWatching: (mediaId: string) => void
   addComment: (params: {
@@ -245,14 +246,12 @@ export const useCatalogStore = create<CatalogState>()(
 
       isInWatchlist: (mediaId) => get().watchlistIds.includes(mediaId),
 
-      recordPlaybackProgress: (item, unitNumber, audioMode) => {
+      recordPlaybackProgress: (item, unitNumber, audioMode, sample) => {
         const isManga = item.kind === 'manga'
-        const resolvedBadge = isManga
-          ? 'MANGA'
-          : `1080p ${audioMode === 'DUB' ? 'DUB' : 'SUB'}`
-        const resolvedMeta = isManga
-          ? `Chapter ${unitNumber} · Vertical Webtoon`
-          : `Episode ${unitNumber} · 16:00 remaining`
+        if (!isManga && (!sample || !Number.isFinite(sample.seconds) || !Number.isFinite(sample.duration) ||
+          sample.seconds <= 0 || sample.duration <= 0 || sample.seconds > sample.duration)) return
+        const resolvedBadge = isManga ? 'MANGA' : 'Full Episode'
+        const resolvedMeta = isManga ? `Chapter ${unitNumber} · Vertical Webtoon` : `Episode ${unitNumber} · ${audioMode ?? 'Full'}`
 
         const existing = get().continueWatching.find((c) => c.mediaId === item.id)
         const updatedEntry: ContinueWatchingItem = {
@@ -260,7 +259,9 @@ export const useCatalogStore = create<CatalogState>()(
           unitNumber,
           badge: resolvedBadge,
           meta: resolvedMeta,
-          progress: existing ? Math.min(95, Math.max(45, existing.progress)) : 55,
+          progress: sample ? Math.round(100 * sample.seconds / sample.duration) : existing?.progress ?? 0,
+          positionSeconds: sample?.seconds,
+          durationSeconds: sample?.duration,
         }
 
         set({

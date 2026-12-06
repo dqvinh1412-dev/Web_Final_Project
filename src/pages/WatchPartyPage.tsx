@@ -1,3 +1,4 @@
+import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
 import {
   Lock,
   Pause,
@@ -127,43 +128,7 @@ export function WatchPartyPage() {
               </div>
 
               <div className="relative aspect-video bg-[#020509]">
-                {activeMedia.videoSource.directVideoUrl ? (
-                  <video
-                    key={activeRoom.roomCode}
-                    src={activeMedia.videoSource.directVideoUrl}
-                    poster={activeMedia.posterUrl}
-                    controls
-                    playsInline
-                    className="h-full w-full object-cover"
-                  />
-                ) : activeMedia.videoSource.youtubeEmbedUrl &&
-                  !activeMedia.videoSource.youtubeEmbedUrl.includes('listType=search') ? (
-                  <iframe
-                    title={`${activeMedia.title} official trailer`}
-                    src={activeMedia.videoSource.youtubeEmbedUrl}
-                    className="h-full w-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : activeMedia.videoSource.trailerSearchUrl ? (
-                  <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-                    <p className="text-xs font-semibold text-[#8FA3B3]">
-                      Official trailer opens on YouTube.
-                    </p>
-                    <a
-                      href={activeMedia.videoSource.trailerSearchUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-[#FFFFFF] px-4 py-2 text-xs font-extrabold text-[#02060B]"
-                    >
-                      Open Official Trailer
-                    </a>
-                  </div>
-                ) : (
-                  <div className="flex h-full items-center justify-center px-6 text-center text-xs font-semibold text-[#8FA3B3]">
-                    This title has no playable video source.
-                  </div>
-                )}
+                <PlaybackPlayer item={activeMedia} unit={activeRoom.episodeNumber} />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">

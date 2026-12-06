@@ -1,32 +1,11 @@
-# Media Source Strategy
+# YumeZone · Chiến lược nguồn phát
 
-## Scope
+Watch Room, Home Preview và Watch Party cùng dùng `resolvePlayback(item, unit)` và `PlaybackPlayer`. Trong Morevna, mỗi số ở route là vị trí ổn định của một tác phẩm trong collection. Resolver lấy đúng URL của vị trí đó. Anime thương mại dùng trailer theo ID catalog đã đối chiếu với mùa hoặc arc. Khi player báo lỗi, người dùng có thể mở đúng video YouTube hoặc trang tác phẩm của nguồn HTML5.
 
-The watch room supports two honest playback modes:
+HTML5 dùng controls gốc và sự kiện media. YouTube dùng IFrame Player API với giao diện chính thức. Player được hủy khi đổi nguồn. Auto-next trong Watch Room chỉ nối hai mục phát full liên tiếp trong collection sau sự kiện kết thúc full. Audio, chất lượng và server trong giao diện cũ là các tùy chọn mô phỏng, còn nguồn thực tế do resolver và player quyết định.
 
-- **Full episode demo:** Morevna Project open works, including the Morevna demo, Morevna Episodes 3–4, Pepper & Carrot Episode 6, and The Deadline.
-- **Official trailer:** current commercial anime titles use an embedded YouTube trailer instead of an unlicensed episode stream.
+Zustand lưu giây xem và thời lượng thực tế sau sự kiện phát full. Resume dùng mục gần nhất của title nếu số tập/tác phẩm khớp. Những bản ghi cũ chỉ có phần trăm vẫn hiện trong lịch sử. Mô hình hiện tại lưu một mục gần nhất cho mỗi title và chỉ lưu local trên trình duyệt. Watch Party vẫn dùng cơ chế room state hiện có.
 
-This keeps the player flow demonstrable without exposing scraped third-party HLS/CDN URLs.
+DAN DA DAN tập 1 của Muse Việt Nam hiện là ứng viên và được liên kết ra trang YouTube chính thức. Hãy kiểm tra metadata từ YouTube Data API v3 trước khi duyệt nguồn. Đặt `YOUTUBE_API_KEY` trong `backend/.env`, rồi từ `backend` chạy `node --env-file=.env scripts/check-muse-video.js`. Script kiểm tra channel ID, duration, public, embeddable và cấu hình vùng VN. Kết quả trình duyệt tại Việt Nam và ánh xạ season cần được duyệt cùng kết quả API. [Video Muse](https://www.youtube.com/watch?v=cyxyZnqDwTk) · [YouTube videos resource](https://developers.google.com/youtube/v3/docs/videos)
 
-## Full demo source
-
-- Title: Morevna: Open Anime Demo
-- Provider: Morevna Project
-- Source page: <https://morevnaproject.org/anime/demo/>
-- Video file: <https://archive.org/download/TheBeautifulQueenMaryaMorevnaDemo/demo-20121110-final-1920x1080.mp4>
-- License: visual parts under Creative Commons Attribution 3.0; soundtrack has separate terms noted on the source page.
-
-Additional open works are embedded from the Morevna Project's official YouTube channel and retain their original source-page/license attribution in the catalog data.
-
-## Product behavior
-
-- Modern commercial titles show their catalog metadata and official trailer.
-- Morevna demonstrates full video playback, episode selection, auto-next, and playback progress.
-- The player displays the source attribution/license where available.
-
-## Verification
-
-- `npm run build` passes.
-- `npm run lint` passes.
-- `npm run test -- --run` passes: 5 files, 25 tests.
+Mở project trong VS Code, chạy `npm.cmd run dev` rồi mở URL Vite. Xem bảng nguồn, credits và checklist ở [báo cáo Phase 1](implementation-reports/phase-1-playback.md).

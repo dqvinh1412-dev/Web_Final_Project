@@ -1,3 +1,4 @@
+import { trailers } from './playback'
 import type {
   ContinueWatchingItem,
   MangaPagePanel,
@@ -91,12 +92,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/176496-5oY4k2NRqlYs.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + AniList PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed/F_rGE2Mt8og',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/solo-leveling-s2-ep-14/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Sat',
     airingTimeJst: '23:30 JST',
@@ -142,12 +141,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg',
     videoSource: {
-      providerName: 'HiAnime / VidStreaming + AniList PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Frieren+Beyond+Journeys+End+Official+Trailer',
-      hlsStreamDescriptor: 'https://vidstreaming.io/hls/frieren-ep-26/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Fri',
     airingTimeJst: '23:00 JST',
@@ -243,12 +240,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/171018-SpwPNAduszXl.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + AniList PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Dandadan+Official+Anime+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/dandadan-ep-12/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Thu',
     airingTimeJst: '24:26 JST',
@@ -292,12 +287,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/145064-esDtAY2He7sk.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + MAPPA PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Jujutsu+Kaisen+Shibuya+Incident+Official+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/jjk-shibuya-ep-44/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Thu',
     airingTimeJst: '23:56 JST',
@@ -341,12 +334,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/120377-c15oLS8CA31s.jpg',
     videoSource: {
-      providerName: 'HiAnime / VidStreaming + Studio Trigger PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Cyberpunk+Edgerunners+Official+Trailer',
-      hlsStreamDescriptor: 'https://vidstreaming.io/hls/edgerunners-ep-10/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Tue',
     airingTimeJst: '21:00 JST',
@@ -434,12 +425,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/161645-oqzTZYIvviWI.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + TOHO PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=The+Apothecary+Diaries+Official+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/apothecary-ep-32/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Sat',
     airingTimeJst: '24:55 JST',
@@ -480,12 +469,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/170942-v2GO5YNO0Q5I.jpg',
     videoSource: {
-      providerName: 'HiAnime / VidStreaming + AniList PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Blue+Box+Official+Anime+Trailer',
-      hlsStreamDescriptor: 'https://vidstreaming.io/hls/blue-box-ep-18/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Mon',
     airingTimeJst: '23:56 JST',
@@ -526,12 +513,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/171627-7esVHhgw69rn.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud 4K + MAPPA PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Chainsaw+Man+Reze+Arc+Official+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/csm-reze-movie/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Fri',
     airingTimeJst: '21:00 JST',
@@ -568,12 +553,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + Toei PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=One+Piece+Egghead+Arc+Official+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/one-piece-ep-1124/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Sun',
     airingTimeJst: '09:30 JST',
@@ -614,12 +597,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/110277-iuGn6F5bK1U1.jpg',
     videoSource: {
-      providerName: 'HiAnime / VidStreaming + MAPPA PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Attack+on+Titan+Final+Season+Official+Trailer',
-      hlsStreamDescriptor: 'https://vidstreaming.io/hls/aot-final-ep-30/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Sun',
     airingTimeJst: '24:10 JST',
@@ -660,12 +641,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/166240-YdxoEhrfwNk0.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud 4K + ufotable PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Demon+Slayer+Hashira+Training+Arc+Official+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/kny-hashira-ep-8/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Sun',
     airingTimeJst: '23:15 JST',
@@ -706,12 +685,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/136430-ktoFZnyubhHg.jpg',
     videoSource: {
-      providerName: 'HiAnime / VidStreaming + MAPPA PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Vinland+Saga+Season+2+Official+Trailer',
-      hlsStreamDescriptor: 'https://vidstreaming.io/hls/vinland-s2-ep-24/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Tue',
     airingTimeJst: '24:30 JST',
@@ -752,12 +729,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/116674-l2YlIyJzvGSV.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + Pierrot PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Bleach+Thousand+Year+Blood+War+Official+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/bleach-tybw-ep-40/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Sat',
     airingTimeJst: '23:00 JST',
@@ -798,12 +773,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/166531-vUu7iDwUkC67.jpg',
     videoSource: {
-      providerName: 'HiAnime / VidStreaming + Doga Kobo PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Oshi+no+Ko+Season+2+Official+Trailer',
-      hlsStreamDescriptor: 'https://vidstreaming.io/hls/oshi-no-ko-s2-ep-13/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Wed',
     airingTimeJst: '23:00 JST',
@@ -844,12 +817,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/153288-JNsWuMPMAuJL.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + Production I.G PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Kaiju+No+8+Official+Anime+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/kaiju-no-8-ep-16/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Sat',
     airingTimeJst: '23:00 JST',
@@ -890,12 +861,10 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
     bannerUrl:
       'https://s4.anilist.co/file/anilistcdn/media/anime/banner/177709-yeZ7ciQULJRx.jpg',
     videoSource: {
-      providerName: 'HiAnime / MegaCloud CDN + TMS PV',
-      directVideoUrl:
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-      youtubeEmbedUrl:
-        'https://www.youtube.com/embed?listType=search&list=Sakamoto+Days+Official+Anime+Trailer',
-      hlsStreamDescriptor: 'https://megacloud.tv/embed-2/e-1/sakamoto-days-ep-11/master.m3u8',
+      providerName: 'Official Trailer',
+      directVideoUrl: '',
+      youtubeEmbedUrl: '',
+      hlsStreamDescriptor: '',
     },
     airingDay: 'Mon',
     airingTimeJst: '23:00 JST',
@@ -1035,7 +1004,7 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
       hlsStreamDescriptor: '',
       playbackMode: 'full',
       attribution: 'Morevna Project / Konstantin Dmitriev',
-      licenseName: 'Creative Commons Attribution 3.0 (visuals)',
+      licenseName: 'Visuals CC BY 3.0 · Film with soundtrack CC BY-NC-SA 3.0',
       sourcePage: 'https://morevnaproject.org/anime/demo/',
     },
     airingDay: 'Sat',
@@ -1056,7 +1025,7 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
         directVideoUrl:
           'https://archive.org/download/TheBeautifulQueenMaryaMorevnaDemo/demo-20121110-final-1920x1080.mp4',
         attribution: 'Morevna Project / Konstantin Dmitriev',
-        licenseName: 'Creative Commons Attribution 3.0 (visuals)',
+        licenseName: 'Visuals CC BY 3.0 · Film with soundtrack CC BY-NC-SA 3.0',
         sourcePage: 'https://morevnaproject.org/anime/demo/',
       },
       {
@@ -1066,7 +1035,7 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
         directVideoUrl:
           'https://commons.wikimedia.org/wiki/Special:FilePath/Morevna%20Episode%203.0.2%20(English).webm',
         attribution: 'Morevna Project',
-        licenseName: 'Creative Commons Attribution 4.0',
+        licenseName: 'Creative Commons Attribution-ShareAlike 4.0',
         sourcePage: 'https://commons.wikimedia.org/wiki/File:Morevna_Episode_3.0.2_%28English%29.webm',
       },
       {
@@ -1075,26 +1044,26 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
         duration: '10:29',
         youtubeEmbedUrl: 'https://www.youtube.com/embed/PqEY8hsCNcs',
         attribution: 'Morevna Project',
-        licenseName: 'Creative Commons license',
-        sourcePage: 'https://morevnaproject.org/',
+        licenseName: 'Creative Commons Attribution-ShareAlike 4.0',
+        sourcePage: 'https://morevnaproject.org/anime/episode-4/',
       },
       {
         number: 4,
-        title: 'Pepper & Carrot Episode 6',
+        title: 'Guest work · Pepper & Carrot Episode 6',
         duration: '07:35',
         directVideoUrl:
           'https://commons.wikimedia.org/wiki/Special:FilePath/Morevna%20Project%20-%20Pepper%26Carrot%20(animated%20comic)%20-%20Episode%206%20-%20The%20Potion%20Contest.webm',
-        attribution: 'Morevna Project / David Revoy',
+        attribution: 'Morevna Project · David Revoy (comic) · Grégoire Lourme (music)',
         licenseName: 'Creative Commons Attribution-ShareAlike 4.0',
         sourcePage:
           'https://commons.wikimedia.org/wiki/File:Morevna_Project_-_Pepper%26Carrot_%28animated_comic%29_-_Episode_6_-_The_Potion_Contest.webm',
       },
       {
         number: 5,
-        title: 'The Deadline',
+        title: 'Short film · The Deadline',
         duration: '01:17',
         youtubeEmbedUrl: 'https://www.youtube.com/embed/3dVamedBYq8',
-        attribution: 'Morevna School',
+        attribution: 'Morevna School · Ilya Goryuch · Tamara Khudyakova · Stas Kholodilin (voice and sound)',
         licenseName: 'Creative Commons Attribution 4.0',
         sourcePage: 'https://morevnaproject.org/shorts/deadline/',
       },
@@ -1102,158 +1071,13 @@ const RAW_CATALOG_ITEMS: MediaItem[] = [
   },
 ]
 
-const OPEN_ANIME_ITEMS: MediaItem[] = [
-  {
-    id: 'morevna-episode-3',
-    title: 'Morevna: Episode 3',
-    nativeTitle: 'Morevna 3.0.2 · English',
-    kind: 'anime',
-    format: 'ONA',
-    status: 'COMPLETED',
-    releaseYear: 2018,
-    season: 'FALL',
-    rating: '8.8',
-    qualityBadge: '1080p HD',
-    subCount: 1,
-    dubCount: 1,
-    genres: ['Action', 'Adventure', 'Sci-Fi'],
-    studio: 'Morevna Project',
-    synopsis: 'Morevna is a futuristic open anime series based on the Russian fairy tale Marya Morevna.',
-    accentGradient: 'from-[#2B1A45] via-[#15233A] to-[#050810]',
-    posterUrl: '/hero.png',
-    bannerUrl: '/hero.png',
-    videoSource: {
-      providerName: 'Morevna Project · YouTube',
-      directVideoUrl: '',
-      youtubeEmbedUrl: 'https://www.youtube.com/embed/ecVv2IB7f5k',
-      hlsStreamDescriptor: '',
-      playbackMode: 'full',
-      attribution: 'Morevna Project',
-      licenseName: 'Creative Commons Attribution 4.0',
-      sourcePage: 'https://morevnaproject.org/anime/episode-3/',
-    },
-    airingDay: 'Mon',
-    airingTimeJst: '20:00 JST',
-    trendingRank: 22,
-    latestRelease: { unitNumber: 1, unitLabel: 'Episode 3 · English', audio: 'SUB', releasedAgo: 'Open Anime', durationOrPages: '10m' },
-    episodes: [{ number: 1, title: 'Episode 3 · English', duration: '10:18' }],
-  },
-  {
-    id: 'morevna-episode-4',
-    title: 'Morevna: Episode 4',
-    nativeTitle: 'Morevna 4.0.2 · English',
-    kind: 'anime',
-    format: 'ONA',
-    status: 'COMPLETED',
-    releaseYear: 2024,
-    season: 'SUMMER',
-    rating: '8.9',
-    qualityBadge: '1080p HD',
-    subCount: 1,
-    dubCount: 1,
-    genres: ['Action', 'Adventure', 'Sci-Fi'],
-    studio: 'Morevna Project',
-    synopsis: 'The next open anime episode from the Morevna Project, produced with free and open-source animation tools.',
-    accentGradient: 'from-[#1D3B50] via-[#13263B] to-[#050810]',
-    posterUrl: '/hero.png',
-    bannerUrl: '/hero.png',
-    videoSource: {
-      providerName: 'Morevna Project · YouTube',
-      directVideoUrl: '',
-      youtubeEmbedUrl: 'https://www.youtube.com/embed/PqEY8hsCNcs',
-      hlsStreamDescriptor: '',
-      playbackMode: 'full',
-      attribution: 'Morevna Project',
-      licenseName: 'Creative Commons license',
-      sourcePage: 'https://morevnaproject.org/',
-    },
-    airingDay: 'Tue',
-    airingTimeJst: '20:00 JST',
-    trendingRank: 23,
-    latestRelease: { unitNumber: 1, unitLabel: 'Episode 4 · English', audio: 'SUB', releasedAgo: 'Open Anime', durationOrPages: '10m' },
-    episodes: [{ number: 1, title: 'Episode 4 · English', duration: '10:29' }],
-  },
-  {
-    id: 'pepper-carrot-episode-6',
-    title: 'Pepper & Carrot: The Potion Contest',
-    nativeTitle: 'Pepper & Carrot Motion Comic · Episode 6',
-    kind: 'anime',
-    format: 'ONA',
-    status: 'COMPLETED',
-    releaseYear: 2017,
-    season: 'SUMMER',
-    rating: '8.6',
-    qualityBadge: '1080p HD',
-    subCount: 1,
-    dubCount: 1,
-    genres: ['Adventure', 'Fantasy'],
-    studio: 'Morevna Project',
-    synopsis: 'Pepper visits Komona Island to compete in a magical potion contest.',
-    accentGradient: 'from-[#4B254B] via-[#27213F] to-[#080911]',
-    posterUrl: '/hero.png',
-    bannerUrl: '/hero.png',
-    videoSource: {
-      providerName: 'Morevna Project · YouTube',
-      directVideoUrl: '',
-      youtubeEmbedUrl: 'https://www.youtube.com/embed/cTb1_w8hvqY',
-      hlsStreamDescriptor: '',
-      playbackMode: 'full',
-      attribution: 'Morevna Project / David Revoy',
-      licenseName: 'Creative Commons Attribution-ShareAlike 4.0',
-      sourcePage: 'https://morevnaproject.org/pepper-and-carrot/episode-6/',
-    },
-    airingDay: 'Wed',
-    airingTimeJst: '20:00 JST',
-    trendingRank: 24,
-    latestRelease: { unitNumber: 1, unitLabel: 'Episode 6 · The Potion Contest', audio: 'SUB', releasedAgo: 'Open Anime', durationOrPages: '7m' },
-    episodes: [{ number: 1, title: 'The Potion Contest', duration: '07:35' }],
-  },
-  {
-    id: 'the-deadline',
-    title: 'The Deadline',
-    nativeTitle: 'The Deadline · English',
-    kind: 'anime',
-    format: 'ONA',
-    status: 'COMPLETED',
-    releaseYear: 2018,
-    season: 'SUMMER',
-    rating: '8.2',
-    qualityBadge: '1080p HD',
-    subCount: 1,
-    dubCount: 1,
-    genres: ['Comedy', 'Slice of Life'],
-    studio: 'Morevna School',
-    synopsis: 'A funny open animated short about the everyday life of creative people.',
-    accentGradient: 'from-[#3A344E] via-[#1D263D] to-[#070A12]',
-    posterUrl: '/hero.png',
-    bannerUrl: '/hero.png',
-    videoSource: {
-      providerName: 'Morevna Project · YouTube',
-      directVideoUrl: '',
-      youtubeEmbedUrl: 'https://www.youtube.com/embed/3dVamedBYq8',
-      hlsStreamDescriptor: '',
-      playbackMode: 'full',
-      attribution: 'Morevna School',
-      licenseName: 'Creative Commons Attribution 4.0',
-      sourcePage: 'https://morevnaproject.org/shorts/deadline/',
-    },
-    airingDay: 'Thu',
-    airingTimeJst: '20:00 JST',
-    trendingRank: 25,
-    latestRelease: { unitNumber: 1, unitLabel: 'The Deadline', audio: 'SUB', releasedAgo: 'Open Short', durationOrPages: '1m' },
-    episodes: [{ number: 1, title: 'The Deadline', duration: '01:17' }],
-  },
-]
-
-// Kept only as historical data during the catalog migration. The public
-// catalog now exposes these works as episodes under Morevna: Open Anime Demo.
-void OPEN_ANIME_ITEMS
 
 // Current commercial anime use official-trailer mode. The full playable demo
 // is the openly licensed Morevna item above; no third-party stream URLs are
 // exposed to the player.
 export const CATALOG_ITEMS: MediaItem[] = RAW_CATALOG_ITEMS.map((item) => {
   if (item.kind !== 'anime' || item.videoSource.playbackMode === 'full') return item
+  const trailerId = trailers[item.id]
 
   return {
     ...item,
@@ -1262,15 +1086,11 @@ export const CATALOG_ITEMS: MediaItem[] = RAW_CATALOG_ITEMS.map((item) => {
       providerName: 'Official Trailer Embed',
       directVideoUrl: '',
       hlsStreamDescriptor: '',
-      playbackMode: 'trailer',
+      playbackMode: trailerId ? 'trailer' : 'unavailable',
       attribution: 'Trailer belongs to its respective copyright holder',
       licenseName: 'YouTube embedded player terms',
-      sourcePage: item.videoSource.youtubeEmbedUrl,
-      trailerSearchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(
-        item.videoSource.youtubeEmbedUrl.includes('list=')
-          ? item.videoSource.youtubeEmbedUrl.split('list=')[1]
-          : `${item.title} official trailer`,
-      )}`,
+      youtubeEmbedUrl: trailerId ? 'https://www.youtube.com/embed/' + trailerId : '',
+      sourcePage: trailerId ? 'https://www.youtube.com/watch?v=' + trailerId : undefined,
     },
   }
 })

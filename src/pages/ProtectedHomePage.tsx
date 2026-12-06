@@ -1,3 +1,5 @@
+import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
+import { resolvePlayback } from '../services/playback'
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
 import {
   Bell,
@@ -185,7 +187,7 @@ export function ProtectedHomePage() {
     setActiveAudioServer(defaultServer)
     setIsPlayingStream(true)
 
-    if (syncToHistory) {
+    if (syncToHistory && item.kind === 'manga') {
       recordPlaybackProgress(
         item,
         defaultUnit,
@@ -198,17 +200,12 @@ export function ProtectedHomePage() {
     if (!activeModalItem) return
     setActiveUnitNumber(unitNum)
     setIsPlayingStream(true)
-    recordPlaybackProgress(
-      activeModalItem,
-      unitNum,
-      activeModalItem.kind === 'manga' ? 'MANGA' : activeAudioServer,
-    )
+    if (activeModalItem.kind === 'manga') recordPlaybackProgress(activeModalItem, unitNum, 'MANGA')
   }
 
   const handleSwitchAudioServer = (server: 'SUB' | 'DUB') => {
     if (!activeModalItem) return
     setActiveAudioServer(server)
-    recordPlaybackProgress(activeModalItem, activeUnitNumber, server)
   }
 
   const handleRandomPick = () => {
@@ -1362,7 +1359,7 @@ export function ProtectedHomePage() {
                   <span className="rounded-full border border-[#67E8F9]/40 bg-[#020509]/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#67E8F9]">
                     {activeModalItem.kind === 'manga'
                       ? `NOW READING · CHAPTER ${activeUnitNumber}`
-                      : `NOW STREAMING · EPISODE ${activeUnitNumber}`}
+                      : `${resolvePlayback(activeModalItem, activeUnitNumber).mode.toUpperCase()} · ${activeModalItem.id === 'morevna-demo' ? 'WORK' : 'EPISODE'} ${activeUnitNumber}`}
                   </span>
                   <span className="rounded-full border border-[#1B2938] bg-[#0F1823]/90 px-2.5 py-0.5 text-[11px] font-bold text-[#EEF6FA]">
                     SERVER: YUME-HD ({activeModalItem.qualityBadge})
@@ -1383,46 +1380,10 @@ export function ProtectedHomePage() {
               <div className="my-4 flex flex-col items-center justify-center text-center">
                 {activeModalItem.kind === 'anime' ? (
                   <div className="mb-3 aspect-video w-full max-w-2xl overflow-hidden rounded-xl border border-[#1B2938] bg-[#020509]">
-                    {activeModalItem.videoSource.directVideoUrl ? (
-                      <video
-                        key={`${activeModalItem.id}-${activeUnitNumber}`}
-                        src={activeModalItem.videoSource.directVideoUrl}
-                        poster={activeModalItem.posterUrl}
-                        controls
-                        playsInline
-                        className="h-full w-full object-cover"
-                      />
-                    ) : activeModalItem.videoSource.youtubeEmbedUrl &&
-                      !activeModalItem.videoSource.youtubeEmbedUrl.includes('listType=search') ? (
-                      <iframe
-                        title={`${activeModalItem.title} official trailer`}
-                        src={activeModalItem.videoSource.youtubeEmbedUrl}
-                        className="h-full w-full border-0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    ) : activeModalItem.videoSource.trailerSearchUrl ? (
-                      <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-                        <p className="text-xs font-semibold text-[#8FA3B3]">
-                          Official trailer opens on YouTube.
-                        </p>
-                        <a
-                          href={activeModalItem.videoSource.trailerSearchUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded-full bg-[#FFFFFF] px-4 py-2 text-xs font-extrabold text-[#02060B]"
-                        >
-                          Open Official Trailer
-                        </a>
-                      </div>
-                    ) : (
-                      <div className="flex h-full items-center justify-center px-6 text-center text-xs font-semibold text-[#8FA3B3]">
-                        Full episode source unavailable for this title.
-                      </div>
-                    )}
+                    <PlaybackPlayer item={activeModalItem} unit={activeUnitNumber} />
                   </div>
                 ) : null}
-                <button
+                {activeModalItem.kind === 'manga' && <><button
                   type="button"
                   onClick={() => setIsPlayingStream((p) => !p)}
                   className="auth-transition cta-glow flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-[#FFFFFF] text-[#02060B] hover:scale-105"
@@ -1435,14 +1396,8 @@ export function ProtectedHomePage() {
                   )}
                 </button>
                 <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-[#67E8F9]">
-                  {isPlayingStream
-                    ? activeModalItem.kind === 'manga'
-                      ? `Vertical Webtoon Reader Active (${activeModalItem.videoSource.providerName})`
-                      : activeModalItem.videoSource.directVideoUrl
-                        ? `Full playback (${activeModalItem.videoSource.providerName}) · Auto-Synced`
-                        : `Official trailer (${activeModalItem.videoSource.providerName})`
-                    : 'Paused'}
-                </p>
+                  {isPlayingStream ? 'Vertical Webtoon Reader Active' : 'Paused'}
+                </p></>}
               </div>
 
               {/* Bottom Player Controls & Audio Server Toggle */}
@@ -1450,7 +1405,7 @@ export function ProtectedHomePage() {
                 <div className="text-xs font-semibold text-[#EEF6FA]">
                   {activeModalItem.kind === 'manga'
                     ? `Chapter ${activeUnitNumber} · Page 14 / 48`
-                    : `Episode ${activeUnitNumber} · 08:42 / 24:00`}
+                    : `Episode ${activeUnitNumber}`}
                 </div>
 
                 {activeModalItem.kind === 'anime' ? (

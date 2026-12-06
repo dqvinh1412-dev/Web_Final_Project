@@ -117,14 +117,14 @@ describe('Anime Sub — Home & Discovery Hub Suite (SPEC-home-discovery CAP-1..C
 
     const ep15Button = within(dialog).getByRole('button', { name: /ep 15/i })
     await user.click(ep15Button)
-    expect(within(dialog).getByText(/now streaming · episode 15/i)).toBeInTheDocument()
+    expect(within(dialog).getByText(/trailer · episode 15/i)).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: /close modal/i }))
 
     const continueSection = screen.getByRole('region', {
       name: /continue watching & reading/i,
     })
-    expect(within(continueSection).getByText(/Episode 15/i)).toBeInTheDocument()
+    expect(within(continueSection).queryByText(/Episode 15/i)).not.toBeInTheDocument()
 
     const removeCwBtn = within(continueSection).getByRole('button', {
       name: /remove Solo Leveling: Arise from the Shadow from continue watching/i,
