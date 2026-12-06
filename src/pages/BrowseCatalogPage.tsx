@@ -8,10 +8,11 @@ import {
   Star,
   X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { YumeAppShell } from '../components/layout/YumeAppShell'
 import { CATALOG_GENRES, CATALOG_ITEMS } from '../services/catalogData'
+import { loadCatalog } from '../services/catalogApi'
 import {
   getMediaDisplayTitle,
   getMediaRoutePath,
@@ -46,11 +47,20 @@ export function BrowseCatalogPage() {
   const [selectedStatus, setSelectedStatus] = useState<'ALL' | MediaStatus>('ALL')
   const [selectedGenre, setSelectedGenre] = useState<string>(initialGenre)
   const [sortBy, setSortBy] = useState<SortOption>('trending')
+  const [catalog, setCatalog] = useState(CATALOG_ITEMS)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadCatalog(AbortSignal.any([controller.signal, AbortSignal.timeout(2500)])).then(items => {
+      if (!controller.signal.aborted) setCatalog(items)
+    })
+    return () => controller.abort()
+  }, [])
 
   const filteredAndSortedItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
 
-    const filtered = CATALOG_ITEMS.filter((item) => {
+    const filtered = catalog.filter((item) => {
       if (selectedKind !== 'ALL' && item.kind !== selectedKind) return false
       if (selectedFormat !== 'ALL' && item.format !== selectedFormat) return false
       if (selectedStatus !== 'ALL' && item.status !== selectedStatus) return false
@@ -75,6 +85,7 @@ export function BrowseCatalogPage() {
       return a.trendingRank - b.trendingRank
     })
   }, [
+    catalog,
     searchQuery,
     selectedFormat,
     selectedGenre,
@@ -104,8 +115,7 @@ export function BrowseCatalogPage() {
               Browse <span className="font-serif-accent text-[#67E8F9]">Catalog</span>
             </h1>
             <p className="mt-1 text-xs text-[#8FA3B3]">
-              Showing {filteredAndSortedItems.length} of {CATALOG_ITEMS.length}{' '}
-              curated titles synced with Neon Postgres.
+              Showing {filteredAndSortedItems.length} of {catalog.length} curated titles.
             </p>
           </div>
 

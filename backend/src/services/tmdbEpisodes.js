@@ -8,6 +8,7 @@ const image = value => typeof value === 'string' && /^\/[a-zA-Z0-9_.-]+$/.test(v
   ? 'https://image.tmdb.org/t/p/w300' + value : undefined
 
 export function normalizeTmdb(payload, mapping) {
+  if (!payload || typeof payload !== 'object') return {}
   if (mapping.type === 'movie') {
     if (payload.id !== mapping.tmdbId) return {}
     return { movie: { title: text(payload.title), overview: text(payload.overview),
@@ -16,6 +17,7 @@ export function normalizeTmdb(payload, mapping) {
   if (payload.season_number !== mapping.tmdbSeason || !Array.isArray(payload.episodes)) return {}
   const episodes = new Map()
   for (const row of payload.episodes) {
+    if (!row || typeof row !== 'object') continue
     if (row.show_id != null && row.show_id !== mapping.tmdbId) continue
     if (row.season_number !== mapping.tmdbSeason || !Number.isInteger(row.episode_number)) continue
     if (row.episode_number < mapping.first || row.episode_number > mapping.last) continue
@@ -28,13 +30,13 @@ export function normalizeTmdb(payload, mapping) {
 
 export async function loadTmdbEpisodes(id, { token = process.env.TMDB_READ_ACCESS_TOKEN, request = fetch } = {}) {
   if (!Object.hasOwn(mappings, id)) return { status: 'unmapped' }
-  if (!token?.trim()) return { status: 'unconfigured' }
   const mapping = mappings[id]
   if (!mapping.tmdbId || mapping.status !== 'verified') return { status: 'unmapped' }
+  if (!token?.trim()) return { status: 'unconfigured' }
   const path = mapping.type === 'movie' ? `movie/${mapping.tmdbId}` : `tv/${mapping.tmdbId}/season/${mapping.tmdbSeason}`
   try {
     const response = await request('https://api.themoviedb.org/3/' + path + '?language=en-US', {
-      headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+      headers: { Authorization: 'Bearer ' + token.trim(), Accept: 'application/json' },
       signal: AbortSignal.timeout(4000),
     })
     if (response.status === 429) return { status: 'limited' }
@@ -46,3 +48,27 @@ export async function loadTmdbEpisodes(id, { token = process.env.TMDB_READ_ACCES
     return { status: 'unavailable' }
   }
 }
+
+export function createEpisodeMetadataService({ load = loadTmdbEpisodes, now = Date.now } = {}) {
+  const cache = new Map()
+  const pending = new Map()
+  let cooldownUntil = 0
+  return function getMetadata(id) {
+    if (!Object.hasOwn(mappings, id) || mappings[id].status !== 'verified') return { status: 'unmapped' }
+    const cached = cache.get(id)
+    if (cached && now() < cached.expires) return cached.result
+    const existing = pending.get(id)
+    if (existing) return existing
+    if (now() < cooldownUntil || pending.size >= 4) return { status: 'limited' }
+
+    const request = Promise.resolve().then(() => load(id)).catch(() => ({ status: 'unavailable' })).then(result => {
+      if (result.status === 'limited') cooldownUntil = now() + 30_000
+      cache.set(id, { result, expires: now() + (result.status === 'ok' ? 60_000 : 10_000) })
+      return result
+    }).finally(() => pending.delete(id))
+    pending.set(id, request)
+    return request
+  }
+}
+
+export const getEpisodeMetadata = createEpisodeMetadataService()

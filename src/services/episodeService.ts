@@ -1,5 +1,6 @@
 import mappings from '../../backend/src/media/episodeMappings.json'
 import type { MediaEpisode, MediaItem } from '../types/catalog'
+import { catalogApiUrl } from './catalogApi'
 
 export interface ProviderDetails {
   title?: string
@@ -50,8 +51,6 @@ async function readJson<T>(url: string, init?: RequestInit): Promise<T | null> {
 
 async function load(item: MediaItem): Promise<Metadata | null> {
   const m = mappings[item.id as keyof typeof mappings]
-  const configuredBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '')
-  const base = (configuredBase || 'http://localhost:4000').replace(/\/api$/, '')
   const [al, tmdb] = await Promise.all([
     m.type === 'tv' && m.useAniList
       ? readJson<{ data?: { Media?: AniList } }>('https://graphql.anilist.co', {
@@ -59,7 +58,7 @@ async function load(item: MediaItem): Promise<Metadata | null> {
           body: JSON.stringify({ query, variables: { id: m.anilistId } }),
         })
       : null,
-    readJson<TmdbResponse>(`${base}/api/catalog/${encodeURIComponent(item.id)}/episodes`),
+    readJson<TmdbResponse>(catalogApiUrl(`/${encodeURIComponent(item.id)}/episodes`)),
   ])
 
   if (m.type === 'movie') {

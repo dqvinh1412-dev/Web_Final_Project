@@ -60,12 +60,13 @@ Mở terminal tại thư mục `backend/`:
 
 ```powershell
 cd backend
-npm install
-npm run db:generate
-npm run db:push
-npm run db:seed
-npm run dev
+npm.cmd run db:seed -- --validate-only
+npm.cmd run dev
 ```
+
+- `db:seed` mặc định chỉ kiểm tra catalog JSON. Chế độ ghi `--apply-local-test` yêu cầu PostgreSQL loopback với database riêng tên `yumezone_test`, đã có schema và không dùng URL options. Chế độ này chỉ upsert catalog trong một transaction. Khi cần test auth, dùng mock auth hoặc đăng ký tài khoản trên database thử riêng.
+- API catalog đọc cùng JSON với frontend. Bảng MediaCatalog vẫn cần các ID tương ứng cho khóa ngoại của comments/watchlist. Việc đồng bộ một database thật cần quy trình riêng được leader duyệt.
+- Metadata TMDB dùng `TMDB_READ_ACCESS_TOKEN` trong `backend/.env`. Frontend có thể chạy trên cổng Vite mặc định và chỉ cần địa chỉ backend như bên dưới.
 
 - Server Back-End sẽ chạy tại: `http://localhost:4000` (Kiểm tra tại `http://localhost:4000/health`).
 - **Mở giao diện quản trị bảng PostgreSQL trực quan (để show cho giảng viên khi chấm bài)**:

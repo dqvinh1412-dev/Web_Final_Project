@@ -33,10 +33,9 @@ app.use('/api/neon', neonRouter)
 
 // Centralized error handler
 app.use((err, _req, res, _next) => {
-  console.error('[Backend Error]:', err)
-  res.status(err.status || 500).json({
-    message: err.message || 'Internal server error.',
-  })
+  const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599 ? err.status : 500
+  console.error('[Backend request failed]', status)
+  res.status(status).json({ message: status >= 500 ? 'Internal server error.' : 'Invalid request.' })
 })
 
 app.listen(PORT, () => {

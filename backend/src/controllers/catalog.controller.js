@@ -1,64 +1,23 @@
 import { prisma } from '../lib/prisma.js'
+import { filterCatalog, findCatalogItem } from '../media/catalog.js'
 
-/**
- * GET /api/catalog (SPEC-home-discovery CAP-1..CAP-6)
- * Hỗ trợ lọc theo query: ?kind=anime|manga, ?genre=Action, ?airingDay=Sat, ?q=keyword
- */
-export async function listCatalog(req, res, next) {
-  try {
-    const { kind, genre, airingDay, q } = req.query
-    const where = {}
-
-    if (kind && (kind === 'anime' || kind === 'manga')) {
-      where.kind = String(kind)
-    }
-    if (airingDay) {
-      where.airingDay = String(airingDay)
-    }
-    if (genre && genre !== 'All Genres') {
-      where.genres = { has: String(genre) }
-    }
-    if (q && String(q).trim()) {
-      const search = String(q).trim()
-      where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { nativeTitle: { contains: search, mode: 'insensitive' } },
-        { studio: { contains: search, mode: 'insensitive' } },
-      ]
-    }
-
-    const items = await prisma.mediaCatalog.findMany({
-      where,
-      orderBy: { trendingRank: 'asc' },
-    })
-
-    return res.json({ items })
-  } catch (err) {
-    return next(err)
-  }
+export function listCatalog(req, res) {
+  return res.json({ items: filterCatalog(req.query), catalogSource: 'repository' })
 }
 
-/**
- * GET /api/catalog/:id (SPEC-platform-experience CAP-1, CAP-2)
- */
-export async function getCatalogItemById(req, res, next) {
+export async function getCatalogItemById(req, res) {
+  const item = findCatalogItem(req.params.id)
+  if (!item) return res.status(404).json({ message: 'Media item not found.' })
+
+  // The repository catalog owns editorial fields and playback. Prisma owns comments.
   try {
-    const item = await prisma.mediaCatalog.findUnique({
-      where: { id: req.params.id },
-      include: {
-        comments: {
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+    const comments = await prisma.mediaComment.findMany({
+      where: { mediaId: item.id },
+      orderBy: { createdAt: 'desc' },
     })
-
-    if (!item) {
-      return res.status(404).json({ message: 'Media item not found.' })
-    }
-
-    return res.json({ item })
-  } catch (err) {
-    return next(err)
+    return res.json({ item: { ...item, comments } })
+  } catch {
+    return res.json({ item: { ...item, comments: [] }, commentsAvailable: false })
   }
 }
 
@@ -70,11 +29,13 @@ export async function getUserWatchlistAndProgress(req, res, next) {
   try {
     const records = await prisma.userWatchlistProgress.findMany({
       where: { userId: req.auth.userId },
-      include: { media: true },
       orderBy: { updatedAt: 'desc' },
     })
 
-    return res.json({ items: records })
+    return res.json({ items: records.map(record => ({
+      ...record,
+      media: findCatalogItem(record.mediaId) ?? null,
+    })) })
   } catch (err) {
     return next(err)
   }

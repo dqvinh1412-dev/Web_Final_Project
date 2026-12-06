@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { loadTmdbEpisodes } from '../src/services/tmdbEpisodes.js'
+import { createEpisodeMetadataService, loadTmdbEpisodes } from '../src/services/tmdbEpisodes.js'
 
 test('Oshi no Ko season 2 maps TMDB season 1 episodes 12–24 to YumeZone 1–13', async () => {
   const request = async url => {
@@ -27,14 +27,59 @@ test('movie uses movie details and returns no list', async () => {
   assert.equal(result.episodes, undefined)
 })
 
+test('live-verified season and arc mappings keep existing route numbers', async () => {
+  for (const [id, show, season, first, last] of [
+    ['solo-leveling-s2', 127532, 1, 13, 25],
+    ['jujutsu-kaisen-shibuya', 95479, 1, 30, 47],
+    ['one-piece-egghead', 37854, 22, 1089, 1155],
+    ['dandadan-overture', 240411, 1, 1, 12],
+  ]) {
+    const result = await loadTmdbEpisodes(id, { token: 'fixture', request: async url => {
+      assert.ok(url.endsWith(`/tv/${show}/season/${season}?language=en-US`))
+      return Response.json({ season_number: season, episodes: [first - 1, first, last, last + 1]
+        .map(episode_number => ({ show_id: show, season_number: season, episode_number })) })
+    } })
+    assert.deepEqual(result.episodes.map(row => row.number), [first, last])
+  }
+})
+
 test('missing token, pending mapping and unknown ID never fetch upstream', async () => {
   let called = 0
   const request = () => { called++ }
   assert.equal((await loadTmdbEpisodes('oshi-no-ko-s2', { token: '', request })).status, 'unconfigured')
-  for (const id of ['morevna-demo', 'one-piece-egghead', 'dandadan-overture', 'https://example.com']) {
+  for (const id of ['morevna-demo', 'kaiju-no-8', 'attack-on-titan-final', 'https://example.com']) {
     assert.equal((await loadTmdbEpisodes(id, { token: 'fixture', request })).status, 'unmapped')
   }
   assert.equal(called, 0)
+})
+
+test('coalesces calls, returns a bounded normalized response and backs off on quota errors', async () => {
+  let time = 0
+  let hits = 0
+  let fail = false
+  const secret = 'fixture-token'
+  const service = createEpisodeMetadataService({
+    now: () => time,
+    load: id => loadTmdbEpisodes(id, { token: secret, request: async (url, init) => {
+      hits++
+      assert.match(url, /^https:\/\/api\.themoviedb\.org\//)
+      assert.equal(init.headers.Authorization, 'Bearer ' + secret)
+      if (fail) return new Response(null, { status: 429 })
+      return Response.json({ season_number: 1, episodes: [
+        { season_number: 1, episode_number: 12, name: 'Tokyo Blade', private_field: secret },
+      ] })
+    } }),
+  })
+  const [first, second] = await Promise.all([service('oshi-no-ko-s2'), service('oshi-no-ko-s2')])
+  assert.equal(first, second)
+  assert.equal(hits, 1)
+  assert.equal(JSON.stringify(first).includes(secret), false)
+  assert.equal((await service('oshi-no-ko-s2')).status, 'ok')
+  time = 60_001
+  fail = true
+  assert.equal((await service('oshi-no-ko-s2')).status, 'limited')
+  assert.equal((await service('chainsaw-man-reze')).status, 'limited')
+  assert.equal(hits, 2)
 })
 
 test('empty, wrong season, limit, unauthorized and timeout responses are recoverable', async () => {

@@ -10,7 +10,8 @@ import {
   upsertWatchlistProgress,
 } from '../controllers/catalog.controller.js'
 import { requireAuth } from '../middleware/auth.middleware.js'
-import { loadTmdbEpisodes } from '../services/tmdbEpisodes.js'
+import { getEpisodeMetadata } from '../services/tmdbEpisodes.js'
+import { findCatalogItem } from '../media/catalog.js'
 
 export const catalogRouter = Router()
 
@@ -19,7 +20,8 @@ catalogRouter.get('/catalog', listCatalog)
 catalogRouter.get('/catalog/:id', getCatalogItemById)
 catalogRouter.get('/catalog/:id/episodes', async (req, res) => {
   res.set('Cache-Control', 'no-store')
-  res.json(await loadTmdbEpisodes(req.params.id))
+  if (!findCatalogItem(req.params.id)) return res.status(404).json({ status: 'unmapped' })
+  return res.json(await getEpisodeMetadata(req.params.id))
 })
 
 // Watchlist & Continue Watching Progress APIs (Protected by JWT)
