@@ -10,6 +10,8 @@ import {
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { YumeAppShell } from '../components/layout/YumeAppShell'
 import { CommentsAndRelatedSection } from '../components/media/CommentsAndRelatedSection'
+import { EpisodeMetadataInfo, EpisodeMetadataStatus } from '../components/media/EpisodeMetadataInfo'
+import { useEpisodeMetadata } from '../services/useEpisodeMetadata'
 import { WATCHLIST_STATUS_LABELS } from '../services/catalogData'
 import {
   getMediaDisplayTitle,
@@ -22,6 +24,7 @@ import type { WatchlistTrackingStatus } from '../types/catalog'
 export function TitleDetailPage() {
   const { id } = useParams<{ id: string }>()
   const item = getMediaItemById(id ?? '')
+  const metadata = useEpisodeMetadata(item)
 
   const watchlistIds = useCatalogStore((s) => s.watchlistIds)
   const watchlistStatusById = useCatalogStore((s) => s.watchlistStatusById)
@@ -108,7 +111,7 @@ export function TitleDetailPage() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                to={getMediaRoutePath(item, item.episodes[0]?.number)}
+                to={getMediaRoutePath(item, metadata.episodes[0]?.number)}
                 className="auth-transition cta-glow inline-flex h-11 items-center gap-2 rounded-xl bg-[#FFFFFF] px-6 text-sm font-extrabold text-[#02060B] hover:bg-[#EEF6FA]"
               >
                 {item.kind === 'manga' ? (
@@ -119,7 +122,7 @@ export function TitleDetailPage() {
                 <span>
                   {item.kind === 'manga'
                     ? `Read Chapter ${item.episodes[0]?.number ?? 1}`
-                    : `Watch Episode ${item.episodes[0]?.number ?? 1}`}
+                    : item.videoSource.playbackMode === 'full' ? 'Open Collection' : 'Watch Trailer'}
                 </span>
               </Link>
 
@@ -190,7 +193,7 @@ export function TitleDetailPage() {
         <section aria-label="Episodes and Chapters" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold tracking-tight text-[#EEF6FA]">
-              {item.kind === 'manga' ? 'Chapters' : 'Episodes'}{' '}
+              {item.kind === 'manga' ? 'Chapters' : item.format === 'MOVIE' ? 'Movie' : 'Episodes'}{' '}
               <span className="font-serif-accent text-[#67E8F9]">List</span>
             </h2>
             <span className="text-xs text-[#8FA3B3]">
@@ -198,8 +201,10 @@ export function TitleDetailPage() {
             </span>
           </div>
 
+          <EpisodeMetadataStatus {...metadata} />
+          {item.format === 'MOVIE' && <EpisodeMetadataInfo details={metadata.movie} />}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {item.episodes.map((ep) => (
+            {metadata.episodes.map((ep) => (
               <Link
                 key={ep.number}
                 to={getMediaRoutePath(item, ep.number)}
@@ -214,6 +219,7 @@ export function TitleDetailPage() {
                   <p className="mt-0.5 truncate text-sm font-bold text-[#EEF6FA]">
                     {ep.title}
                   </p>
+                  <EpisodeMetadataInfo details={ep} />
                 </div>
                 <span className="ml-3 shrink-0 rounded-full border border-[#1B2938] bg-[#020509] px-2.5 py-1 text-[11px] font-semibold text-[#8FA3B3]">
                   {ep.duration}

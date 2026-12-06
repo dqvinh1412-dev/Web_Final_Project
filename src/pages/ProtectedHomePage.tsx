@@ -1,4 +1,6 @@
 import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
+import { EpisodeMetadataInfo, EpisodeMetadataStatus } from '../components/media/EpisodeMetadataInfo'
+import { useEpisodeMetadata } from '../services/useEpisodeMetadata'
 import { resolvePlayback } from '../services/playback'
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
 import {
@@ -100,6 +102,7 @@ export function ProtectedHomePage() {
 
   // Player / Quick Preview Modal state
   const [activeModalItem, setActiveModalItem] = useState<MediaItem | null>(null)
+  const metadata = useEpisodeMetadata(activeModalItem)
   const [activeUnitNumber, setActiveUnitNumber] = useState<number>(1)
   const [activeAudioServer, setActiveAudioServer] = useState<'SUB' | 'DUB'>('SUB')
   const [isPlayingStream, setIsPlayingStream] = useState<boolean>(true)
@@ -1496,10 +1499,12 @@ export function ProtectedHomePage() {
               {/* Episode / Chapter Grid */}
               <div className="space-y-2.5">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#8FA3B3]">
-                  Select {activeModalItem.kind === 'manga' ? 'Chapter' : 'Episode'}
+                  {activeModalItem.format === 'MOVIE' ? 'Movie details' : activeModalItem.kind === 'manga' ? 'Select Chapter' : 'Select Episode'}
                 </h3>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-                  {activeModalItem.episodes.map((ep) => {
+                  <EpisodeMetadataStatus {...metadata} />
+                  <EpisodeMetadataInfo details={metadata.movie ?? metadata.episodes.find(ep => ep.number === activeUnitNumber)} />
+                  {metadata.episodes.map((ep) => {
                     const isCurrent = ep.number === activeUnitNumber
                     return (
                       <button

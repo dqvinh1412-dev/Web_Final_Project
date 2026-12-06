@@ -1,88 +1,111 @@
+import mappings from '../../backend/src/media/episodeMappings.json'
 import type { MediaEpisode, MediaItem } from '../types/catalog'
 
-const ANILIST_ENDPOINT = 'https://graphql.anilist.co'
+export interface ProviderDetails {
+  title?: string
+  overview?: string
+  runtime?: number
+  airDate?: string
+  stillUrl?: string
+}
 
-const EPISODE_QUERY = `
-  query ($search: String!) {
-    Page(page: 1, perPage: 5) {
-      media(search: $search, type: ANIME, sort: SEARCH_MATCH) {
-        id
-        title { romaji english native }
-        episodes
-        duration
-      }
-    }
-  }
-`
+interface Metadata {
+  episodes: MediaEpisode[]
+  total?: number
+  movie?: ProviderDetails
+  tmdb?: boolean
+}
 
-interface AniListMedia {
+interface AniList {
   id: number
-  title: { romaji?: string | null; english?: string | null; native?: string | null }
-  episodes?: number | null
-  duration?: number | null
+  idMal: number
+  episodes: number | null
+  status: string
+  nextAiringEpisode: { episode: number } | null
 }
 
-interface AniListResponse {
-  data?: { Page?: { media?: AniListMedia[] } }
+interface TmdbResponse {
+  status?: string
+  movie?: ProviderDetails
+  episodes?: (ProviderDetails & { number: number })[]
 }
 
-const cache = new Map<string, MediaEpisode[] | null>()
+const query = 'query ($id: Int!) { Media(id:$id,type:ANIME) { id idMal episodes status nextAiringEpisode { episode } } }'
+const requests = new Map<string, Promise<Metadata | null>>()
 
-const formatDuration = (minutes: number | null | undefined) => {
-  if (!minutes || minutes <= 0) return '24:00'
-  return `${String(minutes).padStart(2, '0')}:00`
+export function canLoadEpisodeMetadata(item?: MediaItem) {
+  return Boolean(item?.kind === 'anime' && Object.hasOwn(mappings, item.id) &&
+    mappings[item.id as keyof typeof mappings].status === 'verified')
 }
 
-const titleMatches = (item: MediaItem, media: AniListMedia) => {
-  const requested = `${item.title} ${item.nativeTitle}`.toLowerCase()
-  const candidates = [media.title.romaji, media.title.english, media.title.native]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
-
-  return requested.includes(candidates) || candidates.includes(item.title.toLowerCase())
-}
-
-export async function fetchEpisodeMetadata(item: MediaItem): Promise<MediaEpisode[] | null> {
-  if (item.kind !== 'anime' || item.id === 'morevna-demo') return null
-
-  const cacheKey = item.id
-  if (cache.has(cacheKey)) return cache.get(cacheKey) ?? null
-
+async function readJson<T>(url: string, init?: RequestInit): Promise<T | null> {
   try {
-    const response = await fetch(ANILIST_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ query: EPISODE_QUERY, variables: { search: item.title } }),
-    })
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(5000) })
+    if (response.ok) return await response.json() as T
+  } catch {
+    // Keep the existing catalog usable through provider errors.
+  }
+  return null
+}
 
-    if (!response.ok) throw new Error(`AniList request failed: ${response.status}`)
+async function load(item: MediaItem): Promise<Metadata | null> {
+  const m = mappings[item.id as keyof typeof mappings]
+  const configuredBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '')
+  const base = (configuredBase || 'http://localhost:4000').replace(/\/api$/, '')
+  const [al, tmdb] = await Promise.all([
+    m.type === 'tv' && m.useAniList
+      ? readJson<{ data?: { Media?: AniList } }>('https://graphql.anilist.co', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, variables: { id: m.anilistId } }),
+        })
+      : null,
+    readJson<TmdbResponse>(`${base}/api/catalog/${encodeURIComponent(item.id)}/episodes`),
+  ])
 
-    const payload = (await response.json()) as AniListResponse
-    const media = payload.data?.Page?.media?.find((entry) => titleMatches(item, entry))
-    const episodeCount = media?.episodes
+  if (m.type === 'movie') {
+    return tmdb?.status === 'ok' && tmdb.movie ? { episodes: [], movie: tmdb.movie, tmdb: true } : null
+  }
 
-    if (!media || !episodeCount || episodeCount < 1) {
-      cache.set(cacheKey, null)
-      return null
+  const media = al?.data?.Media
+  const identityMatches = media?.id === m.anilistId && media.idMal === m.malId
+  const details = new Map(tmdb?.status === 'ok' ? tmdb.episodes?.map(row => [row.number, row]) : [])
+  const first = (m.first ?? 1) + m.offset
+  const last = (m.last ?? 0) + m.offset
+  const firstAniList = item.id === 'jujutsu-kaisen-shibuya' ? 6 : 1
+  const numbers = new Set(details.keys())
+  if (identityMatches) {
+    const end = media.episodes ?? ((media.nextAiringEpisode?.episode ?? 0) - 1)
+    for (let relative = firstAniList; relative <= end && first + relative - firstAniList <= last; relative++) {
+      numbers.add(first + relative - firstAniList)
     }
-
-    const existingEpisodes = new Map(item.episodes.map((episode) => [episode.number, episode]))
-    const episodes = Array.from({ length: episodeCount }, (_, index) => {
-      const number = index + 1
-      const existing = existingEpisodes.get(number)
+  }
+  const episodes = [...numbers].filter(n => Number.isInteger(n) && n >= first && n <= last)
+    .sort((a, b) => a - b).map((number): MediaEpisode => {
+      const row = details.get(number)
+      const relative = number - first + firstAniList
+      const date = row?.airDate
+      const next = identityMatches ? media.nextAiringEpisode?.episode : undefined
+      const today = new Date().toISOString().slice(0, 10)
+      const release = date ? date > today ? 'upcoming' : 'released'
+        : identityMatches && (media.status === 'NOT_YET_RELEASED' || (next && relative >= next)) ? 'upcoming'
+          : identityMatches && ((media.status === 'FINISHED' && relative <= (media.episodes ?? 0)) || (next && relative < next))
+            ? 'released' : 'unknown'
       return {
-        number,
-        title: existing?.title ?? `Episode ${number}`,
-        duration: existing?.duration ?? formatDuration(media.duration),
-        ...existing,
+        number, title: row?.title ?? '', duration: row?.runtime ? `${row.runtime}:00` : '',
+        overview: row?.overview, runtime: row?.runtime, airDate: date, stillUrl: row?.stillUrl, release,
       }
     })
+  return episodes.length ? {
+    episodes, total: identityMatches && media.episodes ? Math.min(last - first + 1, media.episodes - firstAniList + 1) : undefined,
+    tmdb: episodes.some(ep => details.has(ep.number)),
+  } : null
+}
 
-    cache.set(cacheKey, episodes)
-    return episodes
-  } catch {
-    cache.set(cacheKey, null)
-    return null
-  }
+export function fetchEpisodeMetadata(item: MediaItem) {
+  if (!canLoadEpisodeMetadata(item)) return Promise.resolve(null)
+  const existing = requests.get(item.id)
+  if (existing) return existing
+  const pending = load(item).finally(() => requests.delete(item.id))
+  requests.set(item.id, pending)
+  return pending
 }

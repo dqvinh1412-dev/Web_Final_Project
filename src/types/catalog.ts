@@ -13,6 +13,11 @@ export type WatchlistTrackingStatus =
   | 'dropped'
 
 export interface MediaEpisode {
+  overview?: string
+  runtime?: number
+  airDate?: string
+  stillUrl?: string
+  release?: 'released' | 'upcoming' | 'unknown'
   number: number
   title: string
   duration: string

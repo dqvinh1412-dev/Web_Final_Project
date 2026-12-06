@@ -86,7 +86,7 @@ describe('Anime Sub — YumeZone Complete Suite (SPEC-yumezone-complete CAP-1..C
     ).toBeInTheDocument()
     expect(screen.getByText(/Toei Animation/i)).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: /watch episode 1122/i }),
-    ).toBeInTheDocument()
+      screen.getByRole('link', { name: /watch trailer/i }),
+    ).toHaveAttribute('href', '/watch/one-piece-egghead?unit=1122')
   })
 })

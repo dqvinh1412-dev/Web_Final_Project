@@ -9,16 +9,17 @@ import {
   Server,
   Users,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
 import { museDandadanCandidateUrl, nextFullUnit, resolvePlayback } from '../services/playback'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { CommentsAndRelatedSection } from '../components/media/CommentsAndRelatedSection'
 import { BrandWordmark } from '../components/ui/auth-primitives'
 import { WATCHLIST_STATUS_LABELS } from '../services/catalogData'
-import { fetchEpisodeMetadata } from '../services/episodeService'
+import { useEpisodeMetadata } from '../services/useEpisodeMetadata'
+import { EpisodeMetadataInfo, EpisodeMetadataStatus } from '../components/media/EpisodeMetadataInfo'
 import { getMediaItemById, useCatalogStore } from '../store/catalogStore'
-import type { MediaEpisode, WatchlistTrackingStatus } from '../types/catalog'
+import type { WatchlistTrackingStatus } from '../types/catalog'
 
 const STREAM_SERVERS = ['Yume-HD', 'VidStream', 'MegaCloud'] as const
 const VIDEO_QUALITIES = ['1080p', '4K', '720p'] as const
@@ -52,36 +53,9 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
   const [autoNext, setAutoNext] = useState(autoNextDefault)
   const [skipIntro, setSkipIntro] = useState(skipIntroDefault)
   const [episodeFilterQuery, setEpisodeFilterQuery] = useState('')
-  const [episodeMetadata, setEpisodeMetadata] = useState<{
-    itemId: string
-    episodes: MediaEpisode[]
-  } | null>(null)
-
-  useEffect(() => {
-    if (!item) return
-    let cancelled = false
-
-    void fetchEpisodeMetadata(item).then((episodes) => {
-      if (!cancelled && episodes) {
-        setEpisodeMetadata({ itemId: item.id, episodes })
-      }
-    })
-
-    return () => {
-      cancelled = true
-    }
-  }, [item])
-
-  const resolvedEpisodes = useMemo(
-    () =>
-      episodeMetadata && episodeMetadata.itemId === item?.id
-        ? episodeMetadata.episodes
-        : item?.episodes ?? [],
-    [episodeMetadata, item],
-  )
-  const isLoadingEpisodes =
-    Boolean(item && item.kind === 'anime' && item.id !== 'morevna-demo') &&
-    episodeMetadata?.itemId !== item?.id
+  const metadata = useEpisodeMetadata(item)
+  const resolvedEpisodes = metadata.episodes
+  const isLoadingEpisodes = metadata.loading
 
   const filteredEpisodes = useMemo(() => {
     if (!item) return []
@@ -233,7 +207,7 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2938]/80 bg-[#020509]/85 px-5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full border border-[#67E8F9]/40 bg-[#0F1823] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#67E8F9]">
-                    {item.id === 'morevna-demo' ? 'Collection' : 'Episode ' + activeEpisodeNumber}
+                    {item.format === 'MOVIE' ? 'Movie' : item.id === 'morevna-demo' ? 'Collection' : 'Episode ' + activeEpisodeNumber}
                   </span>
                   <span className="rounded-full border border-[#1B2938] bg-[#0A1017] px-3 py-1 text-xs font-bold text-[#EEF6FA]">
                     {activeServer} · {activeQuality} · {activeAudio}
@@ -256,8 +230,12 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-extrabold text-[#EEF6FA] sm:text-lg">
-                      {item.id === 'morevna-demo' ? currentEpisode?.title : `Episode ${activeEpisodeNumber}: ${currentEpisode?.title ?? ''}`}
+                      {item.format === 'MOVIE' ? metadata.movie?.title ?? item.title
+                        : item.id === 'morevna-demo' ? currentEpisode?.title
+                          : currentEpisode?.title ? `Episode ${activeEpisodeNumber}: ${currentEpisode.title}`
+                            : `Episode ${activeEpisodeNumber}`}
                     </h2>
+                    <EpisodeMetadataInfo details={item.format === 'MOVIE' ? metadata.movie : currentEpisode} />
                   </div>
 
                 </div>
@@ -394,7 +372,7 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#EEF6FA]">
-                  Episodes ({isLoadingEpisodes ? '…' : resolvedEpisodes.length})
+                  {item.format === 'MOVIE' ? 'Movie' : `Episodes (${isLoadingEpisodes ? '…' : resolvedEpisodes.length})`}
                 </h2>
                 <span className="text-xs font-semibold text-[#67E8F9]">
                   {item.qualityBadge}
@@ -417,6 +395,7 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
               </div>
 
               <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+                <EpisodeMetadataStatus {...metadata} />
                 {filteredEpisodes.map((ep) => {
                   const isCurrent = ep.number === activeEpisodeNumber
                   return (
