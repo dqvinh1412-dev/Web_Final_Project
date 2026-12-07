@@ -1419,5 +1419,59 @@
         "sourcePage": "https://morevnaproject.org/shorts/deadline/"
       }
     ]
+  },
+  {
+    "id": "laid-off-cheat-mage",
+    "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+    "nativeTitle": "Tsuihou Sareta Cheat Fuyo Majutsushi",
+    "kind": "anime",
+    "format": "TV",
+    "status": "AIRING",
+    "releaseYear": 2026,
+    "season": "FALL",
+    "rating": "7.3",
+    "qualityBadge": "DIGITAL",
+    "subCount": 1,
+    "dubCount": 0,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Fantasy",
+      "Slice of Life"
+    ],
+    "studio": "P.A.WORKS",
+    "synopsis": "After being dismissed by his guild, enhancement mage Rain Garland sets out as an adventurer and discovers how far his magic can take him.",
+    "accentGradient": "from-[#122D38] via-[#0A1017] to-[#020509]",
+    "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b207329-6VPeZIDfF4Sr.png",
+    "bannerUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/207329-9IqRSKIsM3TC.jpg",
+    "videoSource": {
+      "providerName": "Ani-One Vietnam",
+      "directVideoUrl": "",
+      "youtubeEmbedUrl": "",
+      "hlsStreamDescriptor": "",
+      "playbackMode": "unavailable",
+      "sourcePage": "https://www.youtube.com/channel/UC7HSkveUtUDfvHoqzAk4Qmg"
+    },
+    "airingDay": "Tue",
+    "airingTimeJst": "See episode dates",
+    "trendingRank": 22,
+    "latestRelease": {
+      "unitNumber": 3,
+      "unitLabel": "Episode 3 · Vietnamese subtitles",
+      "audio": "SUB",
+      "releasedAgo": "Verified source",
+      "durationOrPages": "24:01"
+    },
+    "episodes": [
+      {
+        "number": 3,
+        "title": "When I Went to Apologize With a Friend Who Was a Shut-In for Two Years, We Were Unexpectedly Served Apple Bunnies, so I Think She’s Been Forgiven.",
+        "duration": "24:01",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/NRs4DdeEDFQ",
+        "sourcePage": "https://www.youtube.com/watch?v=NRs4DdeEDFQ",
+        "attribution": "Ani-One Vietnam · Japanese audio with Vietnamese subtitles",
+        "licenseName": "Official YouTube embed"
+      }
+    ]
   }
 ]

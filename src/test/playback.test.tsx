@@ -92,6 +92,11 @@ it('advances only between full works', () => {
   expect(nextFullUnit(modern, 1, 2)).toBeUndefined()
   expect(resolvePlayback(demo, 999).mode).toBe('unavailable')
   expect(Object.keys(trailers)).toHaveLength(16)
+  const aniOne = CATALOG_ITEMS.find(item => item.id === 'laid-off-cheat-mage')!
+  expect(resolvePlayback(aniOne, 3)).toEqual({ mode: 'full', transport: 'youtube',
+    value: 'NRs4DdeEDFQ', link: 'https://www.youtube.com/watch?v=NRs4DdeEDFQ' })
+  expect(resolvePlayback(aniOne, 2).mode).toBe('unavailable')
+  expect(nextFullUnit(aniOne, 3, 4)).toBeUndefined()
 })
 
 it('auto-advances in Watch Room after a full work ends', async () => {

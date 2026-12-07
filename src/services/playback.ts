@@ -20,11 +20,11 @@ export type Source = {
 
 export function resolvePlayback(item: MediaItem, unit: number): Source {
   if (item.kind !== 'anime') return { mode: 'unavailable' }
+  const work = item.episodes.find(ep => ep.number === unit)
+  const episodeVideoId = work?.youtubeEmbedUrl?.match(/^https:\/\/www\.youtube\.com\/embed\/([\w-]{11})$/)?.[1]
+  if (episodeVideoId) return { mode: 'full', transport: 'youtube', value: episodeVideoId, link: 'https://www.youtube.com/watch?v=' + episodeVideoId }
   if (item.id === 'morevna-demo') {
-    const work = item.episodes.find(ep => ep.number === unit)
     if (work?.directVideoUrl) return { mode: 'full', transport: 'html5', value: work.directVideoUrl, link: work.sourcePage }
-    const id = work?.youtubeEmbedUrl?.match(/^https:\/\/www\.youtube\.com\/embed\/([\w-]{11})$/)?.[1]
-    if (id) return { mode: 'full', transport: 'youtube', value: id, link: 'https://www.youtube.com/watch?v=' + id }
     return work?.sourcePage ? { mode: 'external', link: work.sourcePage } : { mode: 'unavailable' }
   }
   const id = trailers[item.id]

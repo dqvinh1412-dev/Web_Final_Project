@@ -11,6 +11,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { YumeAppShell } from '../components/layout/YumeAppShell'
 import { CommentsAndRelatedSection } from '../components/media/CommentsAndRelatedSection'
 import { PlaybackBadge } from '../components/media/PlaybackBadge'
+import { resolvePlayback } from '../services/playback'
 import { EpisodeMetadataInfo, EpisodeMetadataStatus } from '../components/media/EpisodeMetadataInfo'
 import { useEpisodeMetadata } from '../services/useEpisodeMetadata'
 import { WATCHLIST_STATUS_LABELS } from '../services/catalogData'
@@ -38,6 +39,7 @@ export function TitleDetailPage() {
   }
 
   const isSaved = watchlistIds.includes(item.id)
+  const fullUnit = item.episodes.find(ep => resolvePlayback(item, ep.number).mode === 'full')?.number
   const currentStatus = watchlistStatusById[item.id] ?? ''
 
   return (
@@ -112,7 +114,7 @@ export function TitleDetailPage() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                to={getMediaRoutePath(item, metadata.episodes[0]?.number)}
+                to={getMediaRoutePath(item, fullUnit ?? metadata.episodes[0]?.number)}
                 className="auth-transition cta-glow inline-flex h-11 items-center gap-2 rounded-xl bg-[#FFFFFF] px-6 text-sm font-extrabold text-[#02060B] hover:bg-[#EEF6FA]"
               >
                 {item.kind === 'manga' ? (
@@ -123,7 +125,9 @@ export function TitleDetailPage() {
                 <span>
                   {item.kind === 'manga'
                     ? `Read Chapter ${item.episodes[0]?.number ?? 1}`
-                    : item.videoSource.playbackMode === 'full' ? 'Open Collection' : 'Watch Trailer'}
+                    : item.id === 'morevna-demo' ? 'Open Collection' : fullUnit
+                      ? `Watch Full Episode ${fullUnit}`
+                      : item.videoSource.playbackMode === 'trailer' ? 'Watch Trailer' : 'Open Watch Room'}
                 </span>
               </Link>
 

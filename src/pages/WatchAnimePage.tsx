@@ -62,6 +62,7 @@ function WatchRoom({ id }: { id: string }) {
     (ep) => ep.number === activeEpisodeNumber,
   )
   const currentEpisode = resolvedEpisodes[currentEpisodeIndex]
+  const playbackCredit = item.episodes.find(episode => episode.number === activeEpisodeNumber)
   const prevEpisode =
     currentEpisodeIndex > 0 ? resolvedEpisodes[currentEpisodeIndex - 1] : null
   const nextEpisode =
@@ -249,17 +250,17 @@ function WatchRoom({ id }: { id: string }) {
                 External Official Source · Muse Việt Nam
               </a>
             )}
-            {(currentEpisode?.attribution ?? item.videoSource.attribution) ? (
+            {(playbackCredit?.attribution ?? item.videoSource.attribution) ? (
               <p className="mt-3 text-xs leading-5 text-[#8FA3B3]">
-                {currentEpisode?.attribution ?? item.videoSource.attribution}
-                {(currentEpisode?.licenseName ?? item.videoSource.licenseName)
-                  ? ` · ${currentEpisode?.licenseName ?? item.videoSource.licenseName}`
+                {playbackCredit?.attribution ?? item.videoSource.attribution}
+                {(playbackCredit?.licenseName ?? item.videoSource.licenseName)
+                  ? ` · ${playbackCredit?.licenseName ?? item.videoSource.licenseName}`
                   : ''}
-                {(currentEpisode?.sourcePage ?? item.videoSource.sourcePage) ? (
+                {(playbackCredit?.sourcePage ?? item.videoSource.sourcePage) ? (
                   <>
                     {' · '}
                     <a
-                      href={currentEpisode?.sourcePage ?? item.videoSource.sourcePage}
+                      href={playbackCredit?.sourcePage ?? item.videoSource.sourcePage}
                       target="_blank"
                       rel="noreferrer"
                       className="text-[#67E8F9] underline underline-offset-2"

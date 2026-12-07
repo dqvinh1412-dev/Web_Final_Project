@@ -64,8 +64,12 @@ export function validateCatalog(items) {
       assert(record(ep) && nonempty(ep.title) && nonempty(ep.duration) && positive(ep.number) && !units.has(ep.number),
         `${label}: invalid or duplicate episode.`)
       units.add(ep.number)
+      const youtubeEpisode = item.kind === 'anime' && typeof ep.youtubeEmbedUrl === 'string' &&
+        embed.test(ep.youtubeEmbedUrl) &&
+        ep.sourcePage === 'https://www.youtube.com/watch?v=' + ep.youtubeEmbedUrl.split('/').at(-1) &&
+        nonempty(ep.attribution) && ep.licenseName === 'Official YouTube embed'
       assert(!Object.hasOwn(ep, 'hlsStreamDescriptor') && (openCollection ? validFullSource(ep) :
-        !Object.hasOwn(ep, 'directVideoUrl') && !Object.hasOwn(ep, 'youtubeEmbedUrl')), `${label}: invalid episode source.`)
+        !Object.hasOwn(ep, 'directVideoUrl') && (!Object.hasOwn(ep, 'youtubeEmbedUrl') || youtubeEpisode)), `${label}: invalid episode source.`)
     }
     if (item.mangaPages !== undefined) {
       assert(item.kind === 'manga' && Array.isArray(item.mangaPages) && item.mangaPages.every(page =>

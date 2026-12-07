@@ -14,5 +14,6 @@
   "bleach-tybw": {"anilistId":116674,"malId":41467,"tmdbId":30984,"tmdbSeason":2,"type":"tv","first":1,"last":40,"offset":0,"status":"verified","useAniList":false,"source":"https://github.com/Anime-Lists/anime-lists/blob/master/anime-list.xml"},
   "oshi-no-ko-s2": {"anilistId":166531,"malId":55791,"tmdbId":203737,"tmdbSeason":1,"type":"tv","first":12,"last":24,"offset":-11,"status":"verified","useAniList":true,"source":"https://github.com/Anime-Lists/anime-lists/blob/master/anime-list.xml"},
   "kaiju-no-8": {"anilistId":153288,"malId":52588,"tmdbId":207468,"tmdbSeason":1,"type":"tv","first":1,"last":23,"offset":0,"status":"pending","useAniList":true,"source":"https://github.com/Anime-Lists/anime-lists/blob/master/anime-list.xml"},
-  "sakamoto-days": {"anilistId":177709,"malId":58939,"tmdbId":207332,"tmdbSeason":1,"type":"tv","first":1,"last":11,"offset":0,"status":"verified","useAniList":true,"source":"https://github.com/Anime-Lists/anime-lists/blob/master/anime-list.xml"}
+  "sakamoto-days": {"anilistId":177709,"malId":58939,"tmdbId":207332,"tmdbSeason":1,"type":"tv","first":1,"last":11,"offset":0,"status":"verified","useAniList":true,"source":"https://github.com/Anime-Lists/anime-lists/blob/master/anime-list.xml"},
+  "laid-off-cheat-mage": {"anilistId":207329,"malId":63431,"tmdbId":313346,"tmdbSeason":1,"type":"tv","first":1,"last":12,"offset":0,"status":"verified","useAniList":true,"source":"https://sh-anime.shochiku.co.jp/chiifuyo-anime/"}
 }

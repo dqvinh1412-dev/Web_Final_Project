@@ -41,3 +41,13 @@ it('uses trailer and external source labels for DAN DA DAN and Movie for Reze Ar
   expect(screen.getByRole('heading', { name: 'Movie' })).toBeInTheDocument()
   expect(screen.queryByRole('searchbox', { name: /filter episodes/i })).toBeNull()
 })
+
+it('opens the verified Ani-One episode and keeps other episode numbers unavailable', () => {
+  const { unmount } = open('/title/laid-off-cheat-mage')
+  expect(screen.getByText('Selected Episodes Available')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Watch Full Episode 3' })).toHaveAttribute('href', '/watch/laid-off-cheat-mage?unit=3')
+  unmount()
+  open('/watch/laid-off-cheat-mage?unit=2')
+  expect(screen.getByText('Video unavailable.')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /auto-next/i })).toBeNull()
+})
