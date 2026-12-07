@@ -1,3 +1,4 @@
+import { PlaybackBadge } from '../components/media/PlaybackBadge'
 import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
 import {
   Lock,
@@ -119,11 +120,11 @@ export function WatchPartyPage() {
                     {activeRoom.roomCode}
                   </span>
                   <span className="text-xs font-bold text-[#EEF6FA]">
-                    {activeMedia.title} · Ep {activeRoom.episodeNumber}
+                    {activeMedia.title} · {activeMedia.id === 'morevna-demo' ? activeMedia.episodes.find(ep => ep.number === activeRoom.episodeNumber)?.title ?? 'Collection' : activeMedia.format === 'MOVIE' ? 'Movie' : `Episode ${activeRoom.episodeNumber}`}
                   </span>
                 </div>
                 <span className="text-xs font-semibold text-[#8FA3B3]">
-                  Host: {activeRoom.hostName} · {activeRoom.viewerCount} watching
+                  Host: {activeRoom.hostName}
                 </span>
               </div>
 
@@ -132,6 +133,8 @@ export function WatchPartyPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <PlaybackBadge item={activeMedia} unit={activeRoom.episodeNumber} />
+                <p className="text-xs text-[#8FA3B3]">Room status is local. Use the player controls to start or pause video.</p>
                 <button
                   type="button"
                   onClick={() => togglePartyPlayback(activeRoom.roomCode)}
@@ -140,12 +143,12 @@ export function WatchPartyPage() {
                   {activeRoom.isPlaying ? (
                     <>
                       <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Synced: Playing</span>
+                      <span>Room status: Playing</span>
                     </>
                   ) : (
                     <>
                       <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Synced: Paused</span>
+                      <span>Room status: Paused</span>
                     </>
                   )}
                 </button>
@@ -177,7 +180,7 @@ export function WatchPartyPage() {
             <aside className="flex flex-col justify-between rounded-2xl border border-[#1B2938] bg-[#0A1017] p-4 lg:col-span-4">
               <div>
                 <h2 className="border-b border-[#1B2938] pb-3 text-sm font-bold text-[#EEF6FA]">
-                  Live Party Chat ({activeRoom.messages.length})
+                  Party Chat ({activeRoom.messages.length})
                 </h2>
                 <div className="mt-3 max-h-[340px] space-y-2.5 overflow-y-auto pr-1">
                   {activeRoom.messages.map((msg) => (

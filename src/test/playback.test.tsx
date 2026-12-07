@@ -111,7 +111,7 @@ it.each(['/home', '/watch/solo-leveling-s2', '/party'])('uses the same verified 
   useAuthStore.setState({ isAuthenticated: true, isHydrating: false, accessToken: 'qa',
     user: { id: 'qa', fullName: 'Local QA', email: 'qa@example.test', provider: 'credentials' } })
   const view = render(<MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>)
-  if (path === '/home') fireEvent.click(screen.getAllByRole('button', { name: /watch now/i })[0])
+  if (path === '/home') fireEvent.click(screen.getAllByRole('button', { name: /watch trailer/i })[0])
   await waitFor(() => expect(sessions.at(-1)?.videoId).toBe(trailers['solo-leveling-s2']))
   expect(view.container.querySelector('video')).toBeNull()
   expect(history()).toEqual([])

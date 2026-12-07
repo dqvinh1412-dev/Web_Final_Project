@@ -66,16 +66,14 @@ describe('Anime Sub — Platform Experience Suite (SPEC-platform-experience CAP-
     await user.click(lightsOffBtn)
     expect(lightsOffBtn).toHaveAttribute('aria-pressed', 'true')
 
-    const vidStreamBtn = screen.getByRole('button', { name: /VidStream/i })
-    await user.click(vidStreamBtn)
-    expect(vidStreamBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: /VidStream|Skip Intro|JP SUB/i })).toBeNull()
 
     const ep15SidebarBtn = screen.getByRole('button', {
       name: /Ep 15 · Exchange across the Gate/i,
     })
     await user.click(ep15SidebarBtn)
     expect(screen.getByRole('heading', { name: /Episode 15: Exchange across the Gate/i })).toBeInTheDocument()
-    expect(screen.getByText('Official Trailer')).toBeInTheDocument()
+    expect(screen.getAllByText('Official Trailer')[0]).toBeInTheDocument()
     expect(useCatalogStore.getState().continueWatching.find(row => row.mediaId === 'solo-leveling-s2')?.unitNumber).toBe(14)
 
     const commentInput = screen.getByLabelText(/add a comment or review/i)

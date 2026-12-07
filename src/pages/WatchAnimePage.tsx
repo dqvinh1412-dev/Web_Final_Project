@@ -2,14 +2,13 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  FastForward,
   Maximize2,
   Moon,
   Search,
-  Server,
   Users,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { PlaybackBadge } from '../components/media/PlaybackBadge'
 import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
 import { museDandadanCandidateUrl, nextFullUnit, resolvePlayback } from '../services/playback'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
@@ -21,51 +20,39 @@ import { EpisodeMetadataInfo, EpisodeMetadataStatus } from '../components/media/
 import { getMediaItemById, useCatalogStore } from '../store/catalogStore'
 import type { WatchlistTrackingStatus } from '../types/catalog'
 
-const STREAM_SERVERS = ['Yume-HD', 'VidStream', 'MegaCloud'] as const
-const VIDEO_QUALITIES = ['1080p', '4K', '720p'] as const
-
 export function WatchAnimePage() {
   const { id } = useParams<{ id: string }>()
-  const [searchParams] = useSearchParams()
-  const requestedUnit = Number(searchParams.get('unit'))
-  return <WatchRoom key={id + '/' + requestedUnit} id={id ?? ''} requestedUnit={requestedUnit} />
+  return <WatchRoom key={id} id={id ?? ''} />
 }
 
-function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number }) {
+function WatchRoom({ id }: { id: string }) {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedUnit = Number(searchParams.get('unit'))
   const item = getMediaItemById(id)
 
   const watchlistStatusById = useCatalogStore((s) => s.watchlistStatusById)
   const autoNextDefault = useCatalogStore((s) => s.autoNextDefault)
-  const skipIntroDefault = useCatalogStore((s) => s.skipIntroDefault)
   const setWatchlistStatus = useCatalogStore((s) => s.setWatchlistStatus)
 
-  const initialUnit =
-    requestedUnit || item?.latestRelease.unitNumber || 1
-
-  const [activeEpisodeNumber, setActiveEpisodeNumber] = useState<number>(initialUnit)
-  const [activeServer, setActiveServer] =
-    useState<(typeof STREAM_SERVERS)[number]>('Yume-HD')
-  const [activeAudio, setActiveAudio] = useState<'SUB' | 'DUB'>('SUB')
-  const [activeQuality, setActiveQuality] =
-    useState<(typeof VIDEO_QUALITIES)[number]>('1080p')
+  const activeEpisodeNumber = Number.isSafeInteger(requestedUnit) && requestedUnit > 0
+    ? requestedUnit : item?.latestRelease.unitNumber ?? 1
+  function setActiveEpisodeNumber(unit: number) {
+    const params = new URLSearchParams(searchParams)
+    params.set('unit', String(unit))
+    setSearchParams(params, { replace: true })
+  }
   const [isLightsOff, setIsLightsOff] = useState(false)
   const [isTheaterMode, setIsTheaterMode] = useState(false)
   const [autoNext, setAutoNext] = useState(autoNextDefault)
-  const [skipIntro, setSkipIntro] = useState(skipIntroDefault)
   const [episodeFilterQuery, setEpisodeFilterQuery] = useState('')
   const metadata = useEpisodeMetadata(item)
   const resolvedEpisodes = metadata.episodes
   const isLoadingEpisodes = metadata.loading
 
-  const filteredEpisodes = useMemo(() => {
-    if (!item) return []
-    const q = episodeFilterQuery.trim().toLowerCase()
-    if (!q) return resolvedEpisodes
-    return resolvedEpisodes.filter(
-      (ep) =>
-        String(ep.number).includes(q) || ep.title.toLowerCase().includes(q),
-    )
-  }, [episodeFilterQuery, item, resolvedEpisodes])
+  const query = episodeFilterQuery.trim().toLowerCase()
+  const filteredEpisodes = resolvedEpisodes.filter(ep =>
+    String(ep.number).includes(query) || ep.title.toLowerCase().includes(query),
+  )
 
   if (!item) {
     return <Navigate to="/" replace />
@@ -84,7 +71,6 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
 
   const currentTrackingStatus = watchlistStatusById[item.id] ?? ''
   const source = resolvePlayback(item, activeEpisodeNumber)
-  const label = source.mode === 'full' ? 'Full Episode' : source.mode === 'trailer' ? 'Official Trailer' : 'Unavailable'
 
   return (
     <div
@@ -95,8 +81,8 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
     >
       {/* Top Broadcast Header */}
       <header className="sticky top-0 z-40 border-b border-[#1B2938] bg-[#020509]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <div className="flex items-center gap-5">
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-8">
+          <div className="flex flex-wrap items-center gap-3">
             <BrandWordmark />
             <Link
               to="/home"
@@ -160,7 +146,7 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
               <span>Theater Mode</span>
             </button>
 
-            <button
+            {source.mode === 'full' && <button
               type="button"
               aria-pressed={autoNext}
               onClick={() => setAutoNext((v) => !v)}
@@ -171,21 +157,8 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
               }`}
             >
               <span>Auto-Next: {autoNext ? 'ON' : 'OFF'}</span>
-            </button>
+            </button>}
 
-            <button
-              type="button"
-              aria-pressed={skipIntro}
-              onClick={() => setSkipIntro((v) => !v)}
-              className={`auth-transition inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold ${
-                skipIntro
-                  ? 'border-[#38BDF8] bg-[#0F1823] text-[#67E8F9]'
-                  : 'border-[#1B2938] bg-[#0A1017] text-[#8FA3B3]'
-              }`}
-            >
-              <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Skip Intro: {skipIntro ? 'ON' : 'OFF'}</span>
-            </button>
 
             <Link
               to={`/party?anime=${item.id}&ep=${activeEpisodeNumber}`}
@@ -199,7 +172,7 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
 
         {/* CAP-1: 12-Column Cinema Player Stage + Searchable Episode Sidebar */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className={isTheaterMode ? 'lg:col-span-12' : 'lg:col-span-8'}>
+          <div className={isTheaterMode ? 'min-w-0 lg:col-span-12' : 'min-w-0 lg:col-span-8'}>
             <div
               className={`flex flex-col justify-between overflow-hidden rounded-2xl border border-[#38BDF8]/40 bg-gradient-to-br ${item.accentGradient}`}
             >
@@ -209,16 +182,14 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
                   <span className="rounded-full border border-[#67E8F9]/40 bg-[#0F1823] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#67E8F9]">
                     {item.format === 'MOVIE' ? 'Movie' : item.id === 'morevna-demo' ? 'Collection' : 'Episode ' + activeEpisodeNumber}
                   </span>
-                  <span className="rounded-full border border-[#1B2938] bg-[#0A1017] px-3 py-1 text-xs font-bold text-[#EEF6FA]">
-                    {activeServer} · {activeQuality} · {activeAudio}
-                  </span>
+
                 </div>
 
-                <span className="text-xs font-bold text-cyan-300">{label}</span>
+                <PlaybackBadge item={item} unit={activeEpisodeNumber} />
               </div>
 
               {/* Real HTML5 Video Element OR Official YouTube Embed Iframe */}
-              <div className="relative aspect-video w-full bg-[#020509]">
+              <div className="relative aspect-video min-h-[200px] w-full bg-[#020509]">
                 <PlaybackPlayer item={item} unit={activeEpisodeNumber} onFullEnded={() => {
                   const next = nextFullUnit(item, activeEpisodeNumber, nextEpisode?.number)
                   if (autoNext && next) setActiveEpisodeNumber(next)
@@ -275,7 +246,7 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
             {item.id === 'dandadan-overture' && (
               <a href={museDandadanCandidateUrl} target="_blank" rel="noreferrer"
                 className="mt-3 inline-block text-xs text-cyan-300 underline">
-                Muse Việt Nam · Episode 1 on YouTube
+                External Official Source · Muse Việt Nam
               </a>
             )}
             {(currentEpisode?.attribution ?? item.videoSource.attribution) ? (
@@ -300,66 +271,6 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
               </p>
             ) : null}
 
-            {/* Broadcast Server, Audio & Quality Control Deck */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1B2938] bg-[#0A1017] p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8FA3B3]">
-                  <Server className="h-3.5 w-3.5 text-[#67E8F9]" aria-hidden="true" />
-                  Server:
-                </span>
-                {STREAM_SERVERS.map((srv) => (
-                  <button
-                    key={srv}
-                    type="button"
-                    aria-pressed={activeServer === srv}
-                    onClick={() => setActiveServer(srv)}
-                    className={`auth-transition h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
-                      activeServer === srv
-                        ? 'border-[#38BDF8] bg-[#0F1823] text-[#67E8F9]'
-                        : 'border-[#1B2938] bg-[#020509] text-[#8FA3B3] hover:text-[#EEF6FA]'
-                    }`}
-                  >
-                    {srv}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-[#8FA3B3]">Audio:</span>
-                {(['SUB', 'DUB'] as const).map((aud) => (
-                  <button
-                    key={aud}
-                    type="button"
-                    aria-pressed={activeAudio === aud}
-                    onClick={() => setActiveAudio(aud)}
-                    className={`auth-transition h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
-                      activeAudio === aud
-                        ? 'border-[#38BDF8] bg-[#0F1823] text-[#67E8F9]'
-                        : 'border-[#1B2938] bg-[#020509] text-[#8FA3B3]'
-                    }`}
-                  >
-                    {aud === 'SUB' ? 'JP SUB' : 'EN DUB'}
-                  </button>
-                ))}
-
-                <span className="ml-2 text-xs font-bold text-[#8FA3B3]">Quality:</span>
-                {VIDEO_QUALITIES.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    aria-pressed={activeQuality === q}
-                    onClick={() => setActiveQuality(q)}
-                    className={`auth-transition h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold ${
-                      activeQuality === q
-                        ? 'border-[#38BDF8] bg-[#0F1823] text-[#67E8F9]'
-                        : 'border-[#1B2938] bg-[#020509] text-[#8FA3B3]'
-                    }`}
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Searchable Episode List Sidebar */}
@@ -372,14 +283,12 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#EEF6FA]">
-                  {item.format === 'MOVIE' ? 'Movie' : `Episodes (${isLoadingEpisodes ? '…' : resolvedEpisodes.length})`}
+                  {item.format === 'MOVIE' ? 'Movie' : item.id === 'morevna-demo' ? 'Collection Works' : `Episodes (${isLoadingEpisodes ? '…' : resolvedEpisodes.length})`}
                 </h2>
-                <span className="text-xs font-semibold text-[#67E8F9]">
-                  {item.qualityBadge}
-                </span>
+
               </div>
 
-              <div className="relative">
+              {item.format !== 'MOVIE' && <div className="relative">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8FA3B3]"
                   aria-hidden="true"
@@ -392,16 +301,18 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
                   placeholder="Filter episode number or title..."
                   className="h-9 w-full rounded-lg border border-[#162230] bg-[#020509] pl-8 pr-3 text-xs text-[#EEF6FA] placeholder-[#5C7285] focus:border-[#38BDF8] focus:outline-none"
                 />
-              </div>
+              </div>}
 
               <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
                 <EpisodeMetadataStatus {...metadata} />
+                {!isLoadingEpisodes && item.format !== 'MOVIE' && filteredEpisodes.length === 0 && <p className="text-sm text-[#8FA3B3]">No matching results.</p>}
                 {filteredEpisodes.map((ep) => {
                   const isCurrent = ep.number === activeEpisodeNumber
                   return (
                     <button
                       key={ep.number}
                       type="button"
+                      aria-current={isCurrent ? 'true' : undefined}
                       onClick={() => setActiveEpisodeNumber(ep.number)}
                       className={`auth-transition flex w-full cursor-pointer items-center justify-between rounded-xl border p-3 text-left text-xs ${
                         isCurrent
@@ -409,11 +320,14 @@ function WatchRoom({ id, requestedUnit }: { id: string; requestedUnit: number })
                           : 'border-[#1B2938] bg-[#0F1823] text-[#EEF6FA] hover:border-[#38BDF8]/40'
                       }`}
                     >
-                      <span className="truncate font-bold">
-                        {item.id === 'morevna-demo' ? ep.title : `Ep ${ep.number} · ${ep.title}`}
+                      <span className="min-w-0 break-words font-bold">
+                        {item.id === 'morevna-demo' ? ep.title : `Ep ${ep.number}${ep.title ? ` · ${ep.title}` : ''}`}
+                        {item.id === 'morevna-demo' && <span className="block font-normal text-[#8FA3B3]">{ep.number > 3 ? 'Independent work' : 'Morevna series'}</span>}
+                        {ep.release && <span className="block capitalize font-normal text-[#8FA3B3]">{ep.release === 'unknown' ? 'Release date unknown' : ep.release}</span>}
                       </span>
-                      <span className="ml-2 shrink-0 text-[11px] text-[#8FA3B3]">
-                        {ep.duration}
+                      <span className="ml-2 shrink-0 text-right text-[#8FA3B3]">
+                        <PlaybackBadge item={item} unit={ep.number} />
+                        {ep.duration && <span className="block">{ep.duration}</span>}
                       </span>
                     </button>
                   )

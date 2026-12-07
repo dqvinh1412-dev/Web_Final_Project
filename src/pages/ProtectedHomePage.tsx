@@ -1,3 +1,4 @@
+import { PlaybackBadge } from '../components/media/PlaybackBadge'
 import { PlaybackPlayer } from '../components/media/PlaybackPlayer'
 import { EpisodeMetadataInfo, EpisodeMetadataStatus } from '../components/media/EpisodeMetadataInfo'
 import { useEpisodeMetadata } from '../services/useEpisodeMetadata'
@@ -103,8 +104,8 @@ export function ProtectedHomePage() {
   // Player / Quick Preview Modal state
   const [activeModalItem, setActiveModalItem] = useState<MediaItem | null>(null)
   const metadata = useEpisodeMetadata(activeModalItem)
+  const closePreviewRef = useRef<HTMLButtonElement>(null)
   const [activeUnitNumber, setActiveUnitNumber] = useState<number>(1)
-  const [activeAudioServer, setActiveAudioServer] = useState<'SUB' | 'DUB'>('SUB')
   const [isPlayingStream, setIsPlayingStream] = useState<boolean>(true)
 
   const spotlightItems = useMemo(
@@ -182,19 +183,15 @@ export function ProtectedHomePage() {
       item.latestRelease.unitNumber ??
       item.episodes[0]?.number ??
       1
-    const defaultServer: 'SUB' | 'DUB' =
-      item.latestRelease.audio === 'DUB' ? 'DUB' : 'SUB'
-
     setActiveModalItem(item)
     setActiveUnitNumber(defaultUnit)
-    setActiveAudioServer(defaultServer)
     setIsPlayingStream(true)
 
     if (syncToHistory && item.kind === 'manga') {
       recordPlaybackProgress(
         item,
         defaultUnit,
-        item.kind === 'manga' ? 'MANGA' : defaultServer,
+        'MANGA',
       )
     }
   }
@@ -206,16 +203,20 @@ export function ProtectedHomePage() {
     if (activeModalItem.kind === 'manga') recordPlaybackProgress(activeModalItem, unitNum, 'MANGA')
   }
 
-  const handleSwitchAudioServer = (server: 'SUB' | 'DUB') => {
-    if (!activeModalItem) return
-    setActiveAudioServer(server)
-  }
-
   const handleRandomPick = () => {
     const randomIndex = Math.floor(Math.random() * CATALOG_ITEMS.length)
     const picked = CATALOG_ITEMS[randomIndex] ?? CATALOG_ITEMS[0]
     navigate(getMediaRoutePath(picked))
   }
+
+  useEffect(() => {
+    if (!activeModalItem) return
+    const trigger = document.activeElement
+    closePreviewRef.current?.focus()
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
+    }
+  }, [activeModalItem])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -599,6 +600,7 @@ export function ProtectedHomePage() {
                 <p className="max-w-2xl text-sm leading-relaxed text-[#8FA3B3]">
                   {activeSpotlight.synopsis}
                 </p>
+                <PlaybackBadge item={activeSpotlight} />
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
@@ -614,7 +616,8 @@ export function ProtectedHomePage() {
                     <span>
                       {activeSpotlight.kind === 'manga'
                         ? `Read Now · Ch ${activeSpotlight.latestRelease.unitNumber}`
-                        : `Watch Now · Ep ${activeSpotlight.latestRelease.unitNumber}`}
+                        : resolvePlayback(activeSpotlight, activeSpotlight.latestRelease.unitNumber).mode === 'trailer'
+                          ? 'Watch trailer' : 'Open player'}
                     </span>
                   </button>
 
@@ -754,6 +757,14 @@ export function ProtectedHomePage() {
           </section>
         ) : null}
 
+        <section aria-label="Open Anime" className="my-6 rounded-2xl border border-[#1B2938] bg-[#0A1017] p-5">
+          <h2 className="text-lg font-bold text-[#EEF6FA]">Open Anime</h2>
+          <p className="mt-1 text-sm text-[#8FA3B3]">Morevna Project · Series episodes and independent shorts</p>
+          <Link to="/watch/morevna-demo?unit=1" className="mt-3 inline-flex text-sm font-bold text-cyan-300 hover:underline">
+            Watch Morevna collection
+          </Link>
+        </section>
+
         {/* CAP-3: Continue Watching & Reading Rail */}
         {continueWatching.length > 0 ? (
           <section
@@ -768,7 +779,7 @@ export function ProtectedHomePage() {
                 </h2>
               </div>
               <span className="text-xs font-medium text-[#8FA3B3]">
-                Synced automatically ({user?.email || 'active session'})
+                Saved on this browser
               </span>
             </div>
 
@@ -776,6 +787,8 @@ export function ProtectedHomePage() {
               {continueWatching.map((entry) => {
                 const media = getMediaItemById(entry.mediaId)
                 if (!media) return null
+                const measured = resolvePlayback(media, entry.unitNumber).mode === 'full' && entry.positionSeconds !== undefined
+                const displayProgress = media.kind === 'manga' || measured
 
                 return (
                   <article
@@ -795,11 +808,11 @@ export function ProtectedHomePage() {
                     <div className="relative z-10 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="rounded-full border border-[#67E8F9]/25 bg-[#0F1823]/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#67E8F9]">
-                          {entry.badge}
+                          {displayProgress ? entry.badge : 'Saved history'}
                         </span>
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] font-semibold text-[#8FA3B3]">
-                            {entry.progress}%
+                            {displayProgress ? `${entry.progress}%` : ''}
                           </span>
                           <button
                             type="button"
@@ -828,7 +841,7 @@ export function ProtectedHomePage() {
                             {media.title}
                           </h3>
                           <p className="mt-1 truncate text-xs text-[#8FA3B3]">
-                            {entry.meta}
+                            {displayProgress ? entry.meta : 'Open saved title'}
                           </p>
                         </div>
                       </button>
@@ -837,7 +850,7 @@ export function ProtectedHomePage() {
                     <div className="relative z-10 mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#020509]">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#67E8F9]"
-                        style={{ width: `${entry.progress}%` }}
+                        style={{ width: displayProgress ? `${entry.progress}%` : 0 }}
                       />
                     </div>
                   </article>
@@ -938,6 +951,7 @@ export function ProtectedHomePage() {
                       <p className="mt-1 line-clamp-1 text-xs text-[#8FA3B3]">
                         {item.genres.join(' · ')}
                       </p>
+                      <PlaybackBadge item={item} />
                     </div>
 
                     <div className="mt-3 flex items-center justify-between border-t border-[#1B2938]/60 pt-2.5 text-[11px] text-[#8FA3B3]">
@@ -946,7 +960,7 @@ export function ProtectedHomePage() {
                         to={getMediaRoutePath(item)}
                         className="font-semibold text-[#67E8F9] hover:underline"
                       >
-                        {item.kind === 'manga' ? 'Read' : 'Stream'} →
+                        {item.kind === 'manga' ? 'Read' : 'Open player'} →
                       </Link>
                     </div>
                   </div>
@@ -1034,6 +1048,7 @@ export function ProtectedHomePage() {
                   <p className="truncate text-xs text-[#8FA3B3]">
                     {item.latestRelease.unitLabel}
                   </p>
+                  <PlaybackBadge item={item} />
                 </div>
 
                 <Link
@@ -1312,6 +1327,7 @@ export function ProtectedHomePage() {
                         <p className="line-clamp-2 text-xs leading-relaxed text-[#8FA3B3]">
                           {item.synopsis}
                         </p>
+                        <PlaybackBadge item={item} />
                       </div>
 
                       <div className="mt-4 flex items-center justify-between border-t border-[#1B2938]/70 pt-3">
@@ -1326,7 +1342,7 @@ export function ProtectedHomePage() {
                           className="inline-flex items-center gap-1 text-xs font-bold text-[#67E8F9] hover:underline"
                         >
                           <span>
-                            {item.kind === 'manga' ? 'Read Chapter' : 'Watch Episode'}
+                            {item.kind === 'manga' ? 'Read Chapter' : 'Open player'}
                           </span>
                         </Link>
                       </div>
@@ -1359,20 +1375,15 @@ export function ProtectedHomePage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[#67E8F9]/40 bg-[#020509]/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#67E8F9]">
-                    {activeModalItem.kind === 'manga'
-                      ? `NOW READING · CHAPTER ${activeUnitNumber}`
-                      : `${resolvePlayback(activeModalItem, activeUnitNumber).mode.toUpperCase()} · ${activeModalItem.id === 'morevna-demo' ? 'WORK' : 'EPISODE'} ${activeUnitNumber}`}
-                  </span>
-                  <span className="rounded-full border border-[#1B2938] bg-[#0F1823]/90 px-2.5 py-0.5 text-[11px] font-bold text-[#EEF6FA]">
-                    SERVER: YUME-HD ({activeModalItem.qualityBadge})
-                  </span>
+                  {activeModalItem.kind === 'manga' ? <span>Chapter {activeUnitNumber}</span>
+                    : <PlaybackBadge item={activeModalItem} unit={activeUnitNumber} />}
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setActiveModalItem(null)}
                   aria-label="Close modal"
+                  ref={closePreviewRef}
                   className="auth-transition flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#1B2938] bg-[#020509]/80 text-[#EEF6FA] hover:border-[#F43F5E] hover:text-[#F43F5E]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -1408,40 +1419,11 @@ export function ProtectedHomePage() {
                 <div className="text-xs font-semibold text-[#EEF6FA]">
                   {activeModalItem.kind === 'manga'
                     ? `Chapter ${activeUnitNumber} · Page 14 / 48`
-                    : `Episode ${activeUnitNumber}`}
+                    : activeModalItem.format === 'MOVIE' ? 'Movie' : activeModalItem.id === 'morevna-demo'
+                      ? metadata.episodes.find(ep => ep.number === activeUnitNumber)?.title
+                      : `Episode ${activeUnitNumber}`}
                 </div>
 
-                {activeModalItem.kind === 'anime' ? (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-semibold text-[#8FA3B3]">
-                      Audio:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchAudioServer('SUB')}
-                      className={`h-7 cursor-pointer rounded-full border px-2.5 text-[11px] font-bold ${
-                        activeAudioServer === 'SUB'
-                          ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
-                          : 'border-[#1B2938] bg-[#020509]/80 text-[#8FA3B3]'
-                      }`}
-                    >
-                      JP SUB
-                    </button>
-                    {activeModalItem.dubCount > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => handleSwitchAudioServer('DUB')}
-                        className={`h-7 cursor-pointer rounded-full border px-2.5 text-[11px] font-bold ${
-                          activeAudioServer === 'DUB'
-                            ? 'border-[#38BDF8] bg-[#67E8F9]/20 text-[#67E8F9]'
-                            : 'border-[#1B2938] bg-[#020509]/80 text-[#8FA3B3]'
-                        }`}
-                      >
-                        EN DUB
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
               </div>
             </div>
 
@@ -1473,7 +1455,7 @@ export function ProtectedHomePage() {
                     <span>
                       {activeModalItem.kind === 'manga'
                         ? 'Open Full Reader Room'
-                        : 'Open Full Watch Room'}
+                        : 'Open Watch Room'}
                     </span>
                   </Link>
 
@@ -1499,17 +1481,19 @@ export function ProtectedHomePage() {
               {/* Episode / Chapter Grid */}
               <div className="space-y-2.5">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#8FA3B3]">
-                  {activeModalItem.format === 'MOVIE' ? 'Movie details' : activeModalItem.kind === 'manga' ? 'Select Chapter' : 'Select Episode'}
+                  {activeModalItem.format === 'MOVIE' ? 'Movie details' : activeModalItem.kind === 'manga' ? 'Select Chapter'
+                    : activeModalItem.id === 'morevna-demo' ? 'Collection works' : 'Select Episode'}
                 </h3>
+                <EpisodeMetadataStatus {...metadata} />
+                <EpisodeMetadataInfo details={metadata.movie ?? metadata.episodes.find(ep => ep.number === activeUnitNumber)} />
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-                  <EpisodeMetadataStatus {...metadata} />
-                  <EpisodeMetadataInfo details={metadata.movie ?? metadata.episodes.find(ep => ep.number === activeUnitNumber)} />
                   {metadata.episodes.map((ep) => {
                     const isCurrent = ep.number === activeUnitNumber
                     return (
                       <button
                         key={ep.number}
                         type="button"
+                        aria-current={isCurrent ? 'true' : undefined}
                         onClick={() => handleSelectEpisodeInModal(ep.number)}
                         className={`auth-transition flex cursor-pointer items-center justify-between rounded-[10px] border p-3 text-left text-xs ${
                           isCurrent
@@ -1517,15 +1501,12 @@ export function ProtectedHomePage() {
                             : 'border-[#1B2938] bg-[#0F1823] text-[#EEF6FA] hover:border-[#38BDF8]/40'
                         }`}
                       >
-                        <span className="truncate font-bold">
-                          {activeModalItem.kind === 'manga'
-                            ? `Ch ${ep.number}`
-                            : `Ep ${ep.number}`}{' '}
-                          · {ep.title}
+                        <span className="min-w-0 break-words font-bold">
+                          {activeModalItem.id === 'morevna-demo' ? ep.title
+                            : `${activeModalItem.kind === 'manga' ? 'Ch' : 'Ep'} ${ep.number}${ep.title ? ` · ${ep.title}` : ''}`}
+                          <span className="mt-1 block"><PlaybackBadge item={activeModalItem} unit={ep.number} /></span>
                         </span>
-                        <span className="ml-2 shrink-0 text-[11px] text-[#8FA3B3]">
-                          {ep.duration}
-                        </span>
+                        {ep.duration && <span className="ml-2 shrink-0 text-[11px] text-[#8FA3B3]">{ep.duration}</span>}
                       </button>
                     )
                   })}

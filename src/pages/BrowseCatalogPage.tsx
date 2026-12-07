@@ -12,6 +12,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { YumeAppShell } from '../components/layout/YumeAppShell'
 import { CATALOG_GENRES, CATALOG_ITEMS } from '../services/catalogData'
+import { PlaybackBadge } from '../components/media/PlaybackBadge'
+import { resolvePlayback } from '../services/playback'
 import { loadCatalog } from '../services/catalogApi'
 import {
   getMediaDisplayTitle,
@@ -46,6 +48,7 @@ export function BrowseCatalogPage() {
   const [selectedFormat, setSelectedFormat] = useState<'ALL' | MediaFormat>('ALL')
   const [selectedStatus, setSelectedStatus] = useState<'ALL' | MediaStatus>('ALL')
   const [selectedGenre, setSelectedGenre] = useState<string>(initialGenre)
+  const [availability, setAvailability] = useState<'all' | 'full' | 'trailer'>('all')
   const [sortBy, setSortBy] = useState<SortOption>('trending')
   const [catalog, setCatalog] = useState(CATALOG_ITEMS)
 
@@ -61,6 +64,8 @@ export function BrowseCatalogPage() {
     const q = searchQuery.trim().toLowerCase()
 
     const filtered = catalog.filter((item) => {
+      if (availability === 'full' && ![item.latestRelease.unitNumber, ...item.episodes.map(ep => ep.number)].some(unit => resolvePlayback(item, unit).mode === 'full')) return false
+      if (availability === 'trailer' && resolvePlayback(item, item.latestRelease.unitNumber).mode !== 'trailer') return false
       if (selectedKind !== 'ALL' && item.kind !== selectedKind) return false
       if (selectedFormat !== 'ALL' && item.format !== selectedFormat) return false
       if (selectedStatus !== 'ALL' && item.status !== selectedStatus) return false
@@ -86,6 +91,7 @@ export function BrowseCatalogPage() {
     })
   }, [
     catalog,
+    availability,
     searchQuery,
     selectedFormat,
     selectedGenre,
@@ -101,6 +107,7 @@ export function BrowseCatalogPage() {
     setSelectedStatus('ALL')
     setSelectedGenre('All Genres')
     setSortBy('trending')
+    setAvailability('all')
   }
 
   return (
@@ -120,6 +127,13 @@ export function BrowseCatalogPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <select aria-label="Playback availability" value={availability}
+              onChange={e => setAvailability(e.target.value as typeof availability)}
+              className="h-10 rounded-full border border-[#1B2938] bg-[#0A1017] px-3 text-sm text-[#EEF6FA]">
+              <option value="all">All sources</option>
+              <option value="full">Full playback</option>
+              <option value="trailer">Official trailers</option>
+            </select>
             <div className="relative w-full sm:w-64">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8FA3B3]"
@@ -372,6 +386,7 @@ export function BrowseCatalogPage() {
                           {getMediaDisplayTitle(item, titleLanguage)}
                         </h2>
                       </Link>
+                      <PlaybackBadge item={item} />
                       <p className="mt-1 line-clamp-2 text-xs text-[#8FA3B3]">
                         {item.synopsis}
                       </p>
@@ -393,7 +408,7 @@ export function BrowseCatalogPage() {
                         ) : (
                           <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
-                        <span>{item.kind === 'manga' ? 'Read' : 'Watch'}</span>
+                        <span>{item.kind === 'manga' ? 'Read' : resolvePlayback(item, item.latestRelease.unitNumber).mode === 'trailer' ? 'Watch trailer' : 'Open player'}</span>
                       </Link>
                     </div>
                   </div>

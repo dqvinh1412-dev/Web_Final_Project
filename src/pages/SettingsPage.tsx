@@ -1,3 +1,4 @@
+import { MetadataCredits } from '../components/media/EpisodeMetadataInfo'
 import { CheckCircle2, RefreshCw, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { YumeAppShell } from '../components/layout/YumeAppShell'
@@ -19,7 +20,6 @@ export function SettingsPage() {
   const blurNsfw = useCatalogStore((s) => s.blurNsfw)
   const setBlurNsfw = useCatalogStore((s) => s.setBlurNsfw)
   const autoNextDefault = useCatalogStore((s) => s.autoNextDefault)
-  const skipIntroDefault = useCatalogStore((s) => s.skipIntroDefault)
   const setPlaybackDefaults = useCatalogStore((s) => s.setPlaybackDefaults)
   const syncExternalTracker = useCatalogStore((s) => s.syncExternalTracker)
   const resetCatalogState = useCatalogStore((s) => s.resetCatalogState)
@@ -141,19 +141,6 @@ export function SettingsPage() {
                 />
               </label>
 
-              <label className="flex cursor-pointer items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-[#EEF6FA]">
-                  Auto-Skip Intro (01:30)
-                </span>
-                <input
-                  type="checkbox"
-                  checked={skipIntroDefault}
-                  onChange={(e) =>
-                    setPlaybackDefaults({ skipIntroDefault: e.target.checked })
-                  }
-                  className="h-4 w-4 accent-[#67E8F9]"
-                />
-              </label>
 
               <label className="flex cursor-pointer items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-[#EEF6FA]">
@@ -240,6 +227,12 @@ export function SettingsPage() {
           ) : null}
         </section>
       </div>
+      <section aria-label="Credits" className="mx-auto mt-6 max-w-5xl rounded-xl border border-[#1B2938] bg-[#0A1017] p-4">
+        <h2 className="font-semibold text-[#EEF6FA]">Credits</h2>
+        <MetadataCredits />
+        <p className="text-xs text-[#8FA3B3]">Episode counts and release data from <a className="text-cyan-300 underline" href="https://anilist.co">AniList</a>.</p>
+        <p className="text-xs text-[#8FA3B3]">Open animation by <a className="text-cyan-300 underline" href="https://morevnaproject.org/">Morevna Project</a>. Individual work and soundtrack credits are linked in Watch Room.</p>
+      </section>
     </YumeAppShell>
   )
 }

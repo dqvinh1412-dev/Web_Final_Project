@@ -10,6 +10,7 @@ import {
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { YumeAppShell } from '../components/layout/YumeAppShell'
 import { CommentsAndRelatedSection } from '../components/media/CommentsAndRelatedSection'
+import { PlaybackBadge } from '../components/media/PlaybackBadge'
 import { EpisodeMetadataInfo, EpisodeMetadataStatus } from '../components/media/EpisodeMetadataInfo'
 import { useEpisodeMetadata } from '../services/useEpisodeMetadata'
 import { WATCHLIST_STATUS_LABELS } from '../services/catalogData'
@@ -197,7 +198,7 @@ export function TitleDetailPage() {
               <span className="font-serif-accent text-[#67E8F9]">List</span>
             </h2>
             <span className="text-xs text-[#8FA3B3]">
-              Provider: {item.videoSource.providerName}
+              <PlaybackBadge item={item} />
             </span>
           </div>
 
@@ -214,16 +215,15 @@ export function TitleDetailPage() {
                   <p className="text-xs font-bold text-[#67E8F9]">
                     {item.kind === 'manga'
                       ? `Chapter ${ep.number}`
-                      : `Episode ${ep.number}`}
+                      : item.id === 'morevna-demo' ? (ep.number > 3 ? 'Independent work' : 'Morevna series') : `Episode ${ep.number}`}
                   </p>
                   <p className="mt-0.5 truncate text-sm font-bold text-[#EEF6FA]">
                     {ep.title}
                   </p>
+                  <PlaybackBadge item={item} unit={ep.number} />
                   <EpisodeMetadataInfo details={ep} />
                 </div>
-                <span className="ml-3 shrink-0 rounded-full border border-[#1B2938] bg-[#020509] px-2.5 py-1 text-[11px] font-semibold text-[#8FA3B3]">
-                  {ep.duration}
-                </span>
+                {ep.duration && !ep.runtime && <span className="ml-3 shrink-0 text-[11px] text-[#8FA3B3]">{ep.duration}</span>}
               </Link>
             ))}
           </div>

@@ -108,7 +108,7 @@ describe('Anime Sub — Home & Discovery Hub Suite (SPEC-home-discovery CAP-1..C
     renderAuthenticatedHome()
 
     const heroSection = screen.getByRole('region', { name: /featured spotlight/i })
-    await user.click(within(heroSection).getByRole('button', { name: /watch now/i }))
+    await user.click(within(heroSection).getByRole('button', { name: /watch trailer/i }))
 
     const dialog = await screen.findByRole('dialog')
     expect(
@@ -117,7 +117,7 @@ describe('Anime Sub — Home & Discovery Hub Suite (SPEC-home-discovery CAP-1..C
 
     const ep15Button = within(dialog).getByRole('button', { name: /ep 15/i })
     await user.click(ep15Button)
-    expect(within(dialog).getByText(/trailer · episode 15/i)).toBeInTheDocument()
+    expect(within(dialog).getByText(/^episode 15$/i)).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: /close modal/i }))
 

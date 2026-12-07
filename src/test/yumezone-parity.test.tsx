@@ -105,9 +105,9 @@ describe('Anime Sub — Full YumeZone Event Parity Suite (SPEC-yumezone-parity C
     ).toBeInTheDocument()
 
     // Toggle synced playback state
-    const syncBtn = screen.getByRole('button', { name: /synced: playing/i })
+    const syncBtn = screen.getByRole('button', { name: /room status: playing/i })
     await user.click(syncBtn)
-    expect(screen.getByRole('button', { name: /synced: paused/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /room status: paused/i })).toBeInTheDocument()
 
     // Send live chat message
     const chatInput = screen.getByLabelText(/party chat message/i)
