@@ -34,6 +34,7 @@ test('live-verified season and arc mappings keep existing route numbers', async 
     ['one-piece-egghead', 37854, 22, 1089, 1155],
     ['dandadan-overture', 240411, 1, 1, 12],
     ['laid-off-cheat-mage', 313346, 1, 1, 12],
+    ['gundam-unicorn-re0096', 67524, 1, 1, 22],
   ]) {
     const result = await loadTmdbEpisodes(id, { token: 'fixture', request: async url => {
       assert.ok(url.endsWith(`/tv/${show}/season/${season}?language=en-US`))

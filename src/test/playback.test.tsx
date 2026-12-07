@@ -95,8 +95,33 @@ it('advances only between full works', () => {
   const aniOne = CATALOG_ITEMS.find(item => item.id === 'laid-off-cheat-mage')!
   expect(resolvePlayback(aniOne, 3)).toEqual({ mode: 'full', transport: 'youtube',
     value: 'NRs4DdeEDFQ', link: 'https://www.youtube.com/watch?v=NRs4DdeEDFQ' })
-  expect(resolvePlayback(aniOne, 2).mode).toBe('unavailable')
-  expect(nextFullUnit(aniOne, 3, 4)).toBeUndefined()
+  expect(resolvePlayback(aniOne, 2).value).toBe('QvEMJRF4ZHk')
+  expect(resolvePlayback(aniOne, 10).mode).toBe('unavailable')
+  expect(nextFullUnit(aniOne, 3, 4)).toBe(4)
+  expect(nextFullUnit(aniOne, 9, 10)).toBeUndefined()
+  const gundam = CATALOG_ITEMS.find(item => item.id === 'gundam-unicorn-re0096')!
+  expect(resolvePlayback(gundam, 1).value).toBe('9isbRbLD2GE')
+  expect(resolvePlayback(gundam, 2).value).toBe('oLt-HsDa4yc')
+  expect(resolvePlayback(gundam, 3).mode).toBe('unavailable')
+})
+
+it('uses player duration over the catalog, scopes it to the active episode and recovers after a player error', async () => {
+  useAuthStore.setState({ isAuthenticated: true, isHydrating: false, accessToken: 'qa',
+    user: { id: 'qa', fullName: 'Local QA', email: 'qa@example.test', provider: 'credentials' } })
+  render(<MemoryRouter initialEntries={['/watch/laid-off-cheat-mage?unit=1']}><AppRoutes /></MemoryRouter>)
+  expect(screen.getByText('Listed duration: 24:01')).toBeInTheDocument()
+  await waitFor(() => expect(sessions).toHaveLength(1))
+  ytEvent(sessions[0], 1)
+  expect(screen.getByText('Duration: 2:00')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Next Episode' }))
+  await waitFor(() => expect(sessions).toHaveLength(2))
+  ytEvent(sessions[0], 1)
+  expect(screen.getByText('Listed duration: 24:01')).toBeInTheDocument()
+  ytEvent(sessions[1], 1)
+  expect(screen.getByText('Duration: 2:00')).toBeInTheDocument()
+  act(() => sessions[1].events.onError({ data: 150 }))
+  expect(screen.getByText('Listed duration: 24:01')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Open official source' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=QvEMJRF4ZHk')
 })
 
 it('auto-advances in Watch Room after a full work ends', async () => {

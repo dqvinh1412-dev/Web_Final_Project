@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { catalog, filterCatalog, findCatalogItem } from '../src/media/catalog.js'
 import { requireLocalTestDatabase, seedCatalog, validateCatalog } from '../prisma/catalogSeed.js'
 
-test('shared catalog validates 22 stable IDs and supports current catalog filters', () => {
-  assert.equal(validateCatalog(catalog), 22)
-  assert.equal(new Set(catalog.map(row => row.id)).size, 22)
+test('shared catalog validates 23 stable IDs and supports current catalog filters', () => {
+  assert.equal(validateCatalog(catalog), 23)
+  assert.equal(new Set(catalog.map(row => row.id)).size, 23)
   assert.equal(findCatalogItem('dandadan-overture').releaseYear, 2024)
   assert.equal(findCatalogItem('morevna-demo').episodes.length, 5)
   assert.equal(findCatalogItem('__proto__'), undefined)

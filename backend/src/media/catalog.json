@@ -1431,7 +1431,7 @@
     "season": "FALL",
     "rating": "7.3",
     "qualityBadge": "DIGITAL",
-    "subCount": 1,
+    "subCount": 9,
     "dubCount": 0,
     "genres": [
       "Adventure",
@@ -1456,13 +1456,31 @@
     "airingTimeJst": "See episode dates",
     "trendingRank": 22,
     "latestRelease": {
-      "unitNumber": 3,
-      "unitLabel": "Episode 3 · Vietnamese subtitles",
+      "unitNumber": 9,
+      "unitLabel": "Episode 9 · Vietnamese subtitles",
       "audio": "SUB",
       "releasedAgo": "Verified source",
-      "durationOrPages": "24:01"
+      "durationOrPages": "23:40"
     },
     "episodes": [
+      {
+        "number": 1,
+        "title": "Everyone Knows What It's Like When Nothing Goes Right, but What Do I Do When That Happens? Why, It's Obvious! I Run and Scream My Head Off!",
+        "duration": "24:01",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/At6cHWmup3o",
+        "sourcePage": "https://www.youtube.com/watch?v=At6cHWmup3o",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 2,
+        "title": "The Enhanced Clothes I Was Wearing Were Destroyed by a Devastating Blow, and a Traumatized Girl in Casual Clothes Hit Me With All Her Might.",
+        "duration": "24:01",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/QvEMJRF4ZHk",
+        "sourcePage": "https://www.youtube.com/watch?v=QvEMJRF4ZHk",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      },
       {
         "number": 3,
         "title": "When I Went to Apologize With a Friend Who Was a Shut-In for Two Years, We Were Unexpectedly Served Apple Bunnies, so I Think She’s Been Forgiven.",
@@ -1470,6 +1488,118 @@
         "youtubeEmbedUrl": "https://www.youtube.com/embed/NRs4DdeEDFQ",
         "sourcePage": "https://www.youtube.com/watch?v=NRs4DdeEDFQ",
         "attribution": "Ani-One Vietnam · Japanese audio with Vietnamese subtitles",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 4,
+        "title": "There’s Something I’ve Learned From Ending Up Naked Twice... When You’re Naked, You Get Bitten Twice.",
+        "duration": "24:00",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/nhu0hEgk_Rw",
+        "sourcePage": "https://www.youtube.com/watch?v=nhu0hEgk_Rw",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 5,
+        "title": "A Girl Who Wants You to Know She Really Can Cook Despite the Lack of Cooking Scenes Draws and Wreathes Her Sword in Flames.",
+        "duration": "24:00",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/3C6uN--CIik",
+        "sourcePage": "https://www.youtube.com/watch?v=3C6uN--CIik",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 6,
+        "title": "You’re Persistent, Girl... You Haven’t Changed at All, and You’re Powerless to Do Anything Again... But Still, I Am Lily Flambert!",
+        "duration": "24:01",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/UsaX5pzAtMg",
+        "sourcePage": "https://www.youtube.com/watch?v=UsaX5pzAtMg",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 7,
+        "title": "I’ve Never Been to That Bakery Before, so I’ll Take This Opportunity to Stuff My Face With Melon Bread and Walk a Dog, Wahoo.",
+        "duration": "24:00",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/deQkwWfPHBw",
+        "sourcePage": "https://www.youtube.com/watch?v=deQkwWfPHBw",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 8,
+        "title": "That's Opium! Nobody's Going to Argue with You, and I'm Sure You Feel Like You've Gotten Stronger! But That's Not Steroids... You're Not Actually the Slightest Bit Stronger!",
+        "duration": "24:01",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/PK5k0R53BO0",
+        "sourcePage": "https://www.youtube.com/watch?v=PK5k0R53BO0",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 9,
+        "title": "When I Say I’m Half-Joking, I’m Half-Joking, but I’m Also Half-Serious, so I’m Mostly Joking, but I’m Still 50% Serious... Please Don’t Kick Me Out...",
+        "duration": "23:40",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/akGgokB5-kw",
+        "sourcePage": "https://www.youtube.com/watch?v=akGgokB5-kw",
+        "attribution": "Ani-One Vietnam · Vietsub (publisher label)",
+        "licenseName": "Official YouTube embed"
+      }
+    ]
+  },
+  {
+    "id": "gundam-unicorn-re0096",
+    "title": "Mobile Suit Gundam Unicorn RE:0096",
+    "nativeTitle": "Kidou Senshi Gundam Unicorn RE:0096",
+    "kind": "anime",
+    "format": "TV",
+    "status": "COMPLETED",
+    "releaseYear": 2016,
+    "season": "SPRING",
+    "rating": "7.5",
+    "qualityBadge": "DIGITAL",
+    "subCount": 2,
+    "dubCount": 0,
+    "genres": ["Action", "Drama", "Mecha", "Sci-Fi"],
+    "studio": "Sunrise",
+    "synopsis": "In Universal Century 0096, Banagher Links meets Audrey Burne and becomes the pilot of the Unicorn Gundam as rival factions vie for Laplace’s Box.",
+    "accentGradient": "from-[#122D38] via-[#0A1017] to-[#020509]",
+    "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21658-pOcvE4BrcofO.jpg",
+    "bannerUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21658-wYVLvek4UN1r.jpg",
+    "videoSource": {
+      "providerName": "GUNDAM CHANNEL INTL",
+      "directVideoUrl": "",
+      "youtubeEmbedUrl": "",
+      "hlsStreamDescriptor": "",
+      "playbackMode": "unavailable",
+      "sourcePage": "https://www.youtube.com/channel/UCejtUitnpnf8Be-v5NuDSLw"
+    },
+    "airingDay": "Sun",
+    "airingTimeJst": "See episode dates",
+    "trendingRank": 23,
+    "latestRelease": {
+      "unitNumber": 1,
+      "unitLabel": "Episode 1 · English subtitles available",
+      "audio": "SUB",
+      "releasedAgo": "Verified source",
+      "durationOrPages": "24:20"
+    },
+    "episodes": [
+      {
+        "number": 1,
+        "title": "Departure 0096",
+        "duration": "24:20",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/9isbRbLD2GE",
+        "sourcePage": "https://www.youtube.com/watch?v=9isbRbLD2GE",
+        "attribution": "GUNDAM CHANNEL INTL · Japanese audio · English captions available",
+        "licenseName": "Official YouTube embed"
+      },
+      {
+        "number": 2,
+        "title": "First Blood",
+        "duration": "24:20",
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/oLt-HsDa4yc",
+        "sourcePage": "https://www.youtube.com/watch?v=oLt-HsDa4yc",
+        "attribution": "GUNDAM CHANNEL INTL · Japanese audio · English captions available",
         "licenseName": "Official YouTube embed"
       }
     ]

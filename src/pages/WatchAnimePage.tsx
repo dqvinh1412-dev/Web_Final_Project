@@ -25,6 +25,10 @@ export function WatchAnimePage() {
   return <WatchRoom key={id} id={id ?? ''} />
 }
 
+function formatDuration(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
 function WatchRoom({ id }: { id: string }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedUnit = Number(searchParams.get('unit'))
@@ -45,6 +49,7 @@ function WatchRoom({ id }: { id: string }) {
   const [isTheaterMode, setIsTheaterMode] = useState(false)
   const [autoNext, setAutoNext] = useState(autoNextDefault)
   const [episodeFilterQuery, setEpisodeFilterQuery] = useState('')
+  const [measurement, setMeasurement] = useState<{ key: string; seconds: number } | null>(null)
   const metadata = useEpisodeMetadata(item)
   const resolvedEpisodes = metadata.episodes
   const isLoadingEpisodes = metadata.loading
@@ -72,6 +77,16 @@ function WatchRoom({ id }: { id: string }) {
 
   const currentTrackingStatus = watchlistStatusById[item.id] ?? ''
   const source = resolvePlayback(item, activeEpisodeNumber)
+  const playbackKey = `${activeEpisodeNumber}/${source.transport}/${source.value}`
+  const measured = measurement?.key === playbackKey ? measurement.seconds : null
+  const runtime = item.format === 'MOVIE' ? metadata.movie?.runtime : currentEpisode?.runtime
+  const catalogDuration = playbackCredit?.duration ?? currentEpisode?.duration
+  const knownDuration = catalogDuration && /^(?:\d+:[0-5]\d:)?\d+:[0-5]\d$/.test(catalogDuration)
+    && catalogDuration.split(':').some(part => Number(part) > 0) ? catalogDuration : null
+  const durationLabel = measured ? `Duration: ${formatDuration(measured)}`
+    : source.mode === 'full' && knownDuration ? `Listed duration: ${knownDuration}`
+      : source.mode === 'full' && runtime && Number.isSafeInteger(runtime) && runtime > 0
+        ? `Approx. runtime: ${runtime} min` : source.mode === 'full' ? 'Duration unavailable' : null
 
   return (
     <div
@@ -191,7 +206,9 @@ function WatchRoom({ id }: { id: string }) {
 
               {/* Real HTML5 Video Element OR Official YouTube Embed Iframe */}
               <div className="relative aspect-video min-h-[200px] w-full bg-[#020509]">
-                <PlaybackPlayer item={item} unit={activeEpisodeNumber} onFullEnded={() => {
+                <PlaybackPlayer item={item} unit={activeEpisodeNumber}
+                  onDuration={seconds => setMeasurement(seconds === null ? null : { key: playbackKey, seconds })}
+                  onFullEnded={() => {
                   const next = nextFullUnit(item, activeEpisodeNumber, nextEpisode?.number)
                   if (autoNext && next) setActiveEpisodeNumber(next)
                 }} />
@@ -226,7 +243,7 @@ function WatchRoom({ id }: { id: string }) {
                   </button>
 
                   <span className="text-xs font-semibold text-[#8FA3B3]">
-                    {source.mode === 'full' && currentEpisode ? `Duration: ${currentEpisode.duration}` : null}
+                    {durationLabel}
                   </span>
 
                   <button

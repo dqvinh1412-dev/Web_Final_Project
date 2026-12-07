@@ -8,12 +8,13 @@ interface Props {
   item: MediaItem
   unit: number
   onFullEnded?: () => void
+  onDuration?: (seconds: number | null) => void
 }
 export function PlaybackPlayer(props: Props) {
   return <Session key={props.item.id + '/' + props.unit} {...props} />
 }
 
-function Session({ item, unit, onFullEnded }: Props) {
+function Session({ item, unit, onFullEnded, onDuration }: Props) {
   const source = resolvePlayback(item, unit)
   const { mode, value, transport, link } = source
   const [error, setError] = useState(false)
@@ -21,13 +22,16 @@ function Session({ item, unit, onFullEnded }: Props) {
   const native = useRef<HTMLVideoElement>(null)
   const host = useRef<HTMLDivElement>(null)
   const ended = useRef(onFullEnded)
+  const durationChanged = useRef(onDuration)
   useEffect(() => { ended.current = onFullEnded }, [onFullEnded])
+  useEffect(() => { durationChanged.current = onDuration }, [onDuration])
 
   useEffect(() => {
     if (!value || error) return
     let live = true
     let played = false
     let last = -1
+    let measured: number | undefined
     let player: YouTubePlayer | undefined
     let timer: number | undefined
     let readyTimeout: number | undefined
@@ -46,7 +50,14 @@ function Session({ item, unit, onFullEnded }: Props) {
       last = seconds
     }
     function playing() { played = true }
-    function tick() { sample() }
+    function reportDuration(seconds = video?.duration ?? player?.getDuration()) {
+      if (!live || seconds == null || !Number.isFinite(seconds) || seconds <= 0) return
+      const rounded = Math.max(1, Math.floor(seconds))
+      if (rounded === measured) return
+      measured = rounded
+      durationChanged.current?.(rounded)
+    }
+    function tick() { reportDuration(); sample() }
     function flush() { sample(true) }
     function pause() { flush(); played = false }
     function finish() {
@@ -55,12 +66,23 @@ function Session({ item, unit, onFullEnded }: Props) {
       played = false
       ended.current?.()
     }
-    function resume() { if (video && start > 0 && start < video.duration) video.currentTime = start }
-    function fail() { if (live) setError(true) }
+    function nativeDuration() { reportDuration() }
+    function resume() {
+      reportDuration()
+      if (video && start > 0 && start < video.duration) video.currentTime = start
+    }
+    function fail() {
+      if (!live) return
+      flush()
+      live = false
+      durationChanged.current?.(null)
+      setError(true)
+    }
     // HTML media may emit pause immediately before ended.
     function nativePause() { if (!video?.ended) pause() }
     if (video) {
       video.addEventListener('loadedmetadata', resume)
+      video.addEventListener('durationchange', nativeDuration)
       if (video.readyState >= 1) resume()
       video.addEventListener('playing', playing)
       video.addEventListener('timeupdate', tick)
@@ -81,9 +103,11 @@ function Session({ item, unit, onFullEnded }: Props) {
               if (!live) return
               clearTimeout(readyTimeout)
               target.getIframe().title = item.title
+              reportDuration(target.getDuration())
             },
-            onStateChange: ({ data }) => {
+            onStateChange: ({ data, target }) => {
               if (!live) return
+              reportDuration(target.getDuration())
               if (data === 1) playing()
               if (data === 2) pause()
               if (data === 0) finish()
@@ -95,7 +119,7 @@ function Session({ item, unit, onFullEnded }: Props) {
             },
           },
         })
-        if (mode === 'full') timer = window.setInterval(tick, 3000)
+        if (mode === 'full' || durationChanged.current) timer = window.setInterval(tick, 3000)
       }).catch(fail)
     }
     window.addEventListener('pagehide', flush)
@@ -106,6 +130,7 @@ function Session({ item, unit, onFullEnded }: Props) {
       clearTimeout(readyTimeout)
       window.removeEventListener('pagehide', flush)
       video?.removeEventListener('loadedmetadata', resume)
+      video?.removeEventListener('durationchange', nativeDuration)
       video?.removeEventListener('playing', playing)
       video?.removeEventListener('timeupdate', tick)
       video?.removeEventListener('pause', nativePause)
