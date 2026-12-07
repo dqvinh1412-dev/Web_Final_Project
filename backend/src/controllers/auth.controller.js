@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { prisma } from '../lib/prisma.js'
-import { signAccessToken } from '../middleware/auth.middleware.js'
+import { isJwtConfigured, signAccessToken } from '../middleware/auth.middleware.js'
 
 const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
 
@@ -18,6 +18,7 @@ function toPublicUser(user) {
  * POST /auth/register (SPEC-user-auth CAP-1)
  */
 export async function registerUser(req, res, next) {
+  if (!isJwtConfigured()) return res.status(503).json({ message: 'Authentication unavailable.' })
   try {
     const fullName = String(req.body?.fullName || '').trim()
     const email = String(req.body?.email || '').trim().toLowerCase()
@@ -62,6 +63,7 @@ export async function registerUser(req, res, next) {
  * POST /auth/login (SPEC-user-auth CAP-2)
  */
 export async function loginUser(req, res, next) {
+  if (!isJwtConfigured()) return res.status(503).json({ message: 'Authentication unavailable.' })
   try {
     const email = String(req.body?.email || '').trim().toLowerCase()
     const password = String(req.body?.password || '')

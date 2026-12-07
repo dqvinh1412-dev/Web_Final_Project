@@ -47,6 +47,18 @@ it('uses AniList on missing TMDB token and rejects incorrect AniList identity', 
   expect(await fetchEpisodeMetadata(oshi)).toBeNull()
 })
 
+it('keeps verified Gundam playback episodes when TMDB returns a partial season', async () => {
+  const gundam = item('gundam-unicorn-re0096')
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url.includes('anilist')
+    ? new Response(null, { status: 503 })
+    : Response.json({ status: 'ok', episodes: [{ number: 1, overview: 'Publisher metadata' }] })))
+  const data = await fetchEpisodeMetadata(gundam)
+  expect(data?.episodes).toMatchObject([
+    { number: 1, title: 'Departure 0096', overview: 'Publisher metadata', release: 'released' },
+    { number: 2, title: 'First Blood', duration: '24:20', release: 'released' },
+  ])
+})
+
 it('stops loading on timeout or 429 and returns catalog fallback', async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     if (url.includes('anilist')) throw new DOMException('timed out', 'TimeoutError')

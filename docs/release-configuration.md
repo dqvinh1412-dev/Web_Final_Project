@@ -1,6 +1,8 @@
 # Chạy local và chuẩn bị Render
 
-Dùng Node 22.16.x hoặc phiên bản tương thích với yêu cầu Node >=22.13 của repo. Mở FE_Web_Project trong VS Code. Ở root chạy `npm.cmd ci` khi chưa có dependencies, sau đó `npm.cmd run dev`. Ở terminal thứ hai vào `backend`, cài từ lockfile khi cần và chạy `npm.cmd run dev`. Backend mặc định cổng 4000. Dùng `VITE_USE_MOCK_AUTH=true` cho demo local. REST auth yêu cầu JWT secret hợp lệ và DB được phê duyệt.
+Dùng Node 22.16.x hoặc phiên bản tương thích với yêu cầu Node >=22.13 của repo. Mở `FE_Web_Project` trong VS Code. Ở root chạy `npm.cmd ci` khi chưa có dependencies, đặt `VITE_USE_MOCK_AUTH=true` trong `.env.local` cho demo, rồi chạy `npm.cmd run dev`. Demo đọc catalog bundled và phát các nguồn đã duyệt ngay cả khi backend không chạy. Dùng tài khoản test riêng cho mock auth.
+
+Khi cần backend, mở terminal thứ hai trong `backend`, cài dependency bằng `npm.cmd ci`, chạy `npm.cmd run db:generate` rồi `npm.cmd run dev`. Backend mặc định ở cổng 4000. Sao chép `.env.example` vào `.env` ở đúng thư mục rồi thiết lập biến tương ứng. REST auth yêu cầu JWT secret hợp lệ và DB được phê duyệt.
 
 | Biến | Nơi đặt | Yêu cầu | Mục đích và hành vi khi thiếu | Ví dụ an toàn |
 |---|---|---|---|---|
@@ -19,7 +21,7 @@ Dùng Node 22.16.x hoặc phiên bản tương thích với yêu cầu Node >=22
 
 - Kiểm tra static service đang dùng root repo, build command theo `render.yaml`, output `dist`, SPA rewrite về `/index.html` và Node pin 22.16.0. Thiết lập `VITE_API_BASE_URL` trước khi build.
 - Blueprint hiện chỉ mô tả static site. Backend cần Web Service riêng có root `backend`, build `npm ci --include=dev && npm run db:generate`, start `npm start`, Node cùng phiên bản, health path `/health`. Health kiểm tra process Express, không xác nhận DB/provider.
-- Bật chế độ auth thật sau khi kiểm tra origin, DB và JWT. Google login và cấp reset qua email cần triển khai tích hợp backend thật. Demo frontend mock dùng riêng cho trình diễn. Quy trình legacy đi thẳng từ API reset request tới token đã được tắt.
+- Đặt `VITE_USE_MOCK_AUTH=false` lúc build frontend release, sau khi xác nhận origin, DB và JWT. Nếu JWT thiếu hoặc ngắn hơn 32 ký tự, register/login trả 503 trước bước truy cập DB. Google OAuth và cấp reset qua email vẫn cần tích hợp backend thật. Mock auth chỉ dùng cho demo local.
 - Xác minh HTTPS/CORS từ origin frontend, `/health`, catalog, TMDB fallback và login/watchlist/comments bằng tài khoản test trên môi trường được duyệt. `VITE_*` là public. Không lưu secret ở frontend, build log hoặc ảnh.
 
 ## Checklist xoay thông tin xác thực
@@ -31,6 +33,35 @@ Dùng Node 22.16.x hoặc phiên bản tương thích với yêu cầu Node >=22
 
 ## Database test và kế hoạch đồng bộ Neon
 
-Chạy `npm.cmd run db:seed -- --validate-only` trong `backend` để xác minh 21 mục offline. PostgreSQL integration cần DB local riêng được xác nhận là `yumezone_test` trên loopback, đã áp đúng Prisma schema. Thiết lập DATABASE_URL cục bộ bằng file riêng trong môi trường thử, xác nhận hostname/tên DB và backup nếu có dữ liệu. Chạy seed local-test một lần, kiểm tra ID, chạy lần hai kiểm tra không trùng. Dùng lỗi có chủ đích trong fixture của DB test riêng để kiểm rollback. Mặc định dự án chỉ chạy validation-only.
+Chạy `npm.cmd run db:seed -- --validate-only` trong `backend` để xác minh 23 mục offline. PostgreSQL integration cần DB local riêng được xác nhận là `yumezone_test` trên loopback, đã áp đúng Prisma schema. Đặt `DATABASE_URL` của DB test vào môi trường tiến trình, xác nhận hostname/tên DB và backup nếu có dữ liệu. Sau khi được duyệt test, chạy `npm.cmd run db:seed -- --apply-local-test` hai lần và so sánh số bản ghi, khóa và liên kết. Dùng fixture giao dịch trên DB test để xác minh rollback. Mặc định dự án chỉ chạy validation-only.
 
-Quy trình Neon đề xuất thực hiện sau phê duyệt riêng. Chụp backup/snapshot, lấy danh sách MediaCatalog ID và metadata bằng quyền đọc, so với catalog JSON và xuất dry-run chỉ gồm ID thêm, cập nhật, giữ lại, không đụng bản ghi khác. Leader duyệt từng nhóm và cửa sổ thao tác. Nếu duyệt ghi, dùng transaction upsert idempotent chỉ trên các ID đã duyệt, giữ ID và quan hệ watchlist/comment. Xác minh count, liên kết và contract trên staging trước. Khi có lỗi trước commit, rollback transaction. Sau commit dùng bản backup hoặc bản ghi trước cập nhật để khôi phục có duyệt, kiểm tra khóa ngoại trước khi tháo bất kỳ ID mới nào. Giữ schema hiện tại. Chưa chạy đồng bộ hay integration thật trong Phase 5.
+### Đối chiếu Neon read-only và dry-run
+
+Sau khi quyền đọc được phê duyệt, leader mở phiên SQL bằng role read-only. Truy vấn dưới đây chỉ lấy dữ liệu catalog cần đối chiếu. Giữ kết quả trong phạm vi nhóm.
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '5s';
+SELECT id FROM media_catalog ORDER BY id;
+SELECT id, title, video_source, latest_release, episodes
+FROM media_catalog
+WHERE id IN ('laid-off-cheat-mage', 'gundam-unicorn-re0096')
+ORDER BY id;
+ROLLBACK;
+```
+
+Lấy danh sách canonical ở root mà không kết nối DB:
+
+```powershell
+node -e "const rows=require('./backend/src/media/catalog.json'); console.log(rows.map(row=>row.id).sort().join('\n'))"
+```
+
+Đối chiếu ID và các trường catalog với `backend/src/media/catalog.json`. Lập dry-run theo từng ID: **thêm** nếu thiếu, **cập nhật** nếu khác hoặc **giữ nguyên** nếu trùng. Ani-One phải có nguồn tập 1–9, Gundam tập 1–2. ID chỉ tồn tại ở DB được liệt kê riêng để review. Không đưa tên tài khoản hoặc nội dung bình luận vào dry-run.
+
+Sau phê duyệt ghi riêng, tạo Neon branch/snapshot hoặc backup có kiểm tra khả năng khôi phục và giữ bản trước-cập-nhật cho hai ID. Thử upsert cùng dữ liệu hai lần trên staging trong transaction, xác minh không tăng bản ghi và giữ nguyên liên kết `user_watchlist_progress` và `media_comments`. Áp chỉ các ID đã duyệt bằng upsert idempotent theo khóa chính. Seed CLI hiện tại chỉ hỗ trợ ghi vào DB test loopback và phải tiếp tục giữ guard. Nếu lỗi trước commit, rollback transaction. Sau commit, khôi phục các trường từ bản backup theo quy trình được duyệt. Với ID mới đã có quan hệ, không xóa tùy tiện vì schema dùng cascade theo media ID. Final Review chưa chạy bất kỳ bước truy vấn hay ghi Neon nào.
+
+## Cấu hình provider
+
+- `TMDB_READ_ACCESS_TOKEN` cấp từ TMDB và lưu phía backend. Endpoint metadata của Express đọc token này. Thiếu token thì dùng AniList/catalog theo mapping đã duyệt.
+- `YOUTUBE_API_KEY` dùng cho YouTube Data API v3 ở backend khi xác minh video và playlist. Playback dùng YouTube IFrame API. Chạy import CLI dry-run theo [manifest Ani-One và hướng dẫn](media-source-strategy.md#bản-nháp-nhập-anime).
+- Leader duyệt dependency audit, xác nhận credential trên Render, chạy smoke test auth thật trên môi trường được duyệt và hoàn thành đối chiếu DB trước khi quyết định production release. [Render Static Sites](https://render.com/docs/static-sites) · [Render Web Services](https://render.com/docs/web-services)

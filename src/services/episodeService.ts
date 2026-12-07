@@ -1,6 +1,7 @@
 import mappings from '../../backend/src/media/episodeMappings.json'
 import type { MediaEpisode, MediaItem } from '../types/catalog'
 import { catalogApiUrl } from './catalogApi'
+import { resolvePlayback } from './playback'
 
 export interface ProviderDetails {
   title?: string
@@ -103,34 +104,42 @@ async function load(item: MediaItem): Promise<Metadata | null> {
   }
   const first = (m.first ?? 1) + m.offset
   const last = (m.last ?? 0) + m.offset
+  const inMappedRange = (number: number) => Number.isInteger(number) && number >= first && number <= last
   const firstAniList = item.id === 'jujutsu-kaisen-shibuya' ? 6 : 1
-  const numbers = new Set(details.keys())
+  const numbers = new Set([...details.keys()].filter(inMappedRange))
   if (identityMatches) {
     const end = totalEpisodes || (next ?? 1) - 1
     for (let relative = firstAniList; relative <= end && first + relative - firstAniList <= last; relative++) {
       numbers.add(first + relative - firstAniList)
     }
   }
-  const episodes = [...numbers].filter(n => Number.isInteger(n) && n >= first && n <= last)
-    .sort((a, b) => a - b).map((number): MediaEpisode => {
+  if (!numbers.size) return null
+  const published = new Map<number, MediaEpisode>()
+  for (const episode of item.episodes) {
+    if (!inMappedRange(episode.number) || resolvePlayback(item, episode.number).mode !== 'full') continue
+    published.set(episode.number, episode)
+    numbers.add(episode.number)
+  }
+  const episodes = [...numbers].sort((a, b) => a - b).map((number): MediaEpisode => {
       const row = details.get(number)
+      const verified = published.get(number)
       const relative = number - first + firstAniList
       const date = row?.airDate
       const today = new Date().toISOString().slice(0, 10)
-      const release = date ? date > today ? 'upcoming' : 'released'
+      const release = verified ? 'released' : date ? date > today ? 'upcoming' : 'released'
         : identityMatches && (media.status === 'NOT_YET_RELEASED' || (next && relative >= next)) ? 'upcoming'
           : identityMatches && ((media.status === 'FINISHED' && relative <= (media.episodes ?? 0)) || (next && relative < next))
             ? 'released' : 'unknown'
       return {
-        number, title: row?.title ?? '', duration: row?.runtime ? `${row.runtime}:00` : '',
+        number, title: row?.title || verified?.title || '', duration: row?.runtime ? `${row.runtime}:00` : verified?.duration ?? '',
         overview: row?.overview, runtime: row?.runtime, airDate: date, stillUrl: row?.stillUrl, release,
       }
     })
-  return episodes.length ? {
+  return {
     episodes, total: totalEpisodes >= firstAniList
       ? Math.min(last - first + 1, totalEpisodes - firstAniList + 1) : undefined,
     tmdb: episodes.some(ep => details.has(ep.number)),
-  } : null
+  }
 }
 
 export function fetchEpisodeMetadata(item: MediaItem) {

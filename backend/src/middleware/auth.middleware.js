@@ -1,14 +1,21 @@
 ﻿import jwt from 'jsonwebtoken'
 
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d'
-const jwtSecret = () => process.env.JWT_SECRET?.trim()
+function jwtSecret() {
+  const secret = process.env.JWT_SECRET?.trim()
+  return secret && secret.length >= 32 ? secret : undefined
+}
+
+export function isJwtConfigured() {
+  return Boolean(jwtSecret())
+}
 
 /**
  * Ký JWT accessToken cho user sau khi đăng nhập thành công (CAP-2, CAP-6)
  */
 export function signAccessToken(user) {
   const secret = jwtSecret()
-  if (!secret || secret.length < 32) throw Object.assign(new Error('Authentication unavailable.'), { status: 503 })
+  if (!secret) throw Object.assign(new Error('Authentication unavailable.'), { status: 503 })
   return jwt.sign(
     {
       sub: user.id,
@@ -35,7 +42,7 @@ export function requireAuth(req, res, next) {
 
   const token = authHeader.slice('Bearer '.length).trim()
   const secret = jwtSecret()
-  if (!secret || secret.length < 32) return res.status(503).json({ message: 'Authentication unavailable.' })
+  if (!secret) return res.status(503).json({ message: 'Authentication unavailable.' })
   try {
     const payload = jwt.verify(token, secret, { algorithms: ['HS256'] })
     if (typeof payload.sub !== 'string' || !payload.sub) throw new Error('Invalid session')

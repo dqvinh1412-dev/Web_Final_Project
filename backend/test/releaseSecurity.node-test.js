@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { requireAuth, signAccessToken } from '../src/middleware/auth.middleware.js'
-import { requestPasswordReset, googleOAuthRedirect } from '../src/controllers/auth.controller.js'
+import { requestPasswordReset, googleOAuthRedirect, loginUser, registerUser } from '../src/controllers/auth.controller.js'
 import { createMediaComment, upsertWatchlistProgress } from '../src/controllers/catalog.controller.js'
 
 function response() {
@@ -44,5 +44,24 @@ test('invalid payloads and unknown media cannot reach Prisma writes', async () =
     const missing = response()
     await handler({ params: { mediaId: 'unknown' }, body }, missing, next)
     assert.equal(missing.statusCode, 404)
+  }
+})
+
+test('unconfigured login and registration return 503 before account lookup or creation', async t => {
+  const previous = { JWT_SECRET: process.env.JWT_SECRET, DATABASE_URL: process.env.DATABASE_URL }
+  process.env.JWT_SECRET = 'too-short'
+  process.env.DATABASE_URL = 'postgresql://review@127.0.0.1:1/yumezone_test'
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  })
+  const body = { fullName: 'Test Reviewer', email: 'review@example.test', password: 'fixture1password' }
+  for (const handler of [loginUser, registerUser]) {
+    const res = response()
+    await handler({ body }, res, () => assert.fail('Authorization must fail before Prisma lookup'))
+    assert.equal(res.statusCode, 503)
+    assert.deepEqual(res.payload, { message: 'Authentication unavailable.' })
   }
 })
