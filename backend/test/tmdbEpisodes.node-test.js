@@ -95,5 +95,24 @@ test('empty, wrong season, limit, unauthorized and timeout responses are recover
     assert.ok(init.signal instanceof AbortSignal)
     throw new DOMException('Timed out', 'TimeoutError')
   }
-  assert.equal((await loadTmdbEpisodes('oshi-no-ko-s2', { token: 'fixture', request })).status, 'unavailable')
+  assert.equal((await loadTmdbEpisodes('oshi-no-ko-s2', { token: 'fixture', request })).status, 'timeout')
+})
+
+test('Retry-After delays upstream calls across titles and stays out of the public contract', async () => {
+  let time = 0
+  let requests = 0
+  const service = createEpisodeMetadataService({
+    now: () => time,
+    load: id => loadTmdbEpisodes(id, { token: 'fixture', request: async () => {
+      requests++
+      return new Response(null, { status: 429, headers: { 'Retry-After': '120' } })
+    } }),
+  })
+  assert.deepEqual(await service('oshi-no-ko-s2'), { status: 'limited' })
+  time = 31_000
+  assert.equal((await service('chainsaw-man-reze')).status, 'limited')
+  assert.equal(requests, 1)
+  time = 121_000
+  await service('chainsaw-man-reze')
+  assert.equal(requests, 2)
 })

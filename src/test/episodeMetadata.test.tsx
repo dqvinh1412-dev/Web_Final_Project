@@ -16,6 +16,14 @@ const tmdb = () => Response.json({ status: 'ok', episodes: [
 
 afterEach(() => vi.unstubAllGlobals())
 
+it('keeps AniList data when TMDB sends malformed episode rows', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url.includes('anilist') ? anime()
+    : Response.json({ status: 'ok', episodes: [null, { number: 1, title: { invalid: true } }] })))
+  const data = await fetchEpisodeMetadata(oshi)
+  expect(data?.episodes).toHaveLength(13)
+  expect(data?.tmdb).toBe(false)
+})
+
 it('loads by verified ID, merges real fields and distinguishes released and upcoming', async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (url.includes('anilist')) {

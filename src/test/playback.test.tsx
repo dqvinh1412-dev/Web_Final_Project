@@ -33,8 +33,8 @@ it.each([[3, 'PqEY8hsCNcs'], [5, '3dVamedBYq8']] as const)('plays the correct wo
   view.rerender(<PlaybackPlayer item={demo} unit={unit} />)
   await waitFor(() => expect(sessions[0]?.videoId).toBe(id))
   expect(view.container.querySelector('video')).toBeNull()
-  view.rerender(<PlaybackPlayer item={demo} unit={2} />)
-  expect(view.container.querySelector('video')?.src).toContain('3.0.2')
+  view.rerender(<PlaybackPlayer item={demo} unit={4} />)
+  expect(view.container.querySelector('video')?.src).toContain('Potion')
   expect(player.destroy).toHaveBeenCalled()
 })
 it('saves measured full progress and resumes only the same unit', () => {
@@ -49,7 +49,7 @@ it('saves measured full progress and resumes only the same unit', () => {
   expect(history()[0]).toMatchObject({ unitNumber: 1, progress: 17, positionSeconds: 17 })
   video.currentTime = 19
   fireEvent.pause(video)
-  view.rerender(<PlaybackPlayer item={demo} unit={2} />)
+  view.rerender(<PlaybackPlayer item={demo} unit={4} />)
   expect(view.container.querySelector('video')?.currentTime).toBe(0)
   view.rerender(<PlaybackPlayer item={demo} unit={1} />)
   const first = view.container.querySelector('video')!
@@ -82,7 +82,8 @@ it('preserves history and skips auto-next when a trailer ends', async () => {
 it('offers the exact video on embed errors', async () => {
   render(<PlaybackPlayer item={demo} unit={5} />)
   await waitFor(() => expect(sessions).toHaveLength(1))
-  act(() => sessions[0].events.onError())
+  act(() => sessions[0].events.onError({ data: 150 }))
+  expect(screen.getByRole('status')).toHaveTextContent('restricts embedding')
   expect(screen.getByRole('link')).toHaveAttribute('href','https://www.youtube.com/watch?v=3dVamedBYq8')
 })
 it('advances only between full works', () => {
@@ -97,14 +98,14 @@ it('auto-advances in Watch Room after a full work ends', async () => {
   useCatalogStore.setState({ autoNextDefault: true })
   useAuthStore.setState({ isAuthenticated: true, isHydrating: false, accessToken: 'qa',
     user: { id: 'qa', fullName: 'Local QA', email: 'qa@example.test', provider: 'credentials' } })
-  const view = render(<MemoryRouter initialEntries={['/watch/morevna-demo?unit=2']}><AppRoutes /></MemoryRouter>)
+  const view = render(<MemoryRouter initialEntries={['/watch/morevna-demo?unit=1']}><AppRoutes /></MemoryRouter>)
   const video = view.container.querySelector('video')!
   Object.defineProperty(video, 'duration', { value: 100 })
   video.currentTime = 100
   fireEvent.playing(video)
   fireEvent.ended(video)
-  await waitFor(() => expect(sessions.at(-1)?.videoId).toBe('PqEY8hsCNcs'))
-  expect(history()[0]).toMatchObject({ unitNumber: 2, progress: 100 })
+  await waitFor(() => expect(sessions.at(-1)?.videoId).toBe('ecVv2IB7f5k'))
+  expect(history()[0]).toMatchObject({ unitNumber: 1, progress: 100 })
 })
 
 it.each(['/home', '/watch/solo-leveling-s2', '/party'])('uses the same verified Solo Leveling trailer at %s', async path => {

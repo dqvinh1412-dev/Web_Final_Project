@@ -102,13 +102,15 @@ export function LoginPage() {
         {infoBanner ? <AuthStatusBanner variant="info" message={infoBanner} /> : null}
         {errorBanner ? <AuthStatusBanner variant="error" message={errorBanner} /> : null}
 
-        <GoogleOAuthButton
-          onClick={handleGoogleSignIn}
-          isLoading={isGoogleLoading}
-          disabled={isSubmitting}
-        />
+        {isMockAuthMode() && <>
+          <GoogleOAuthButton
+            onClick={handleGoogleSignIn}
+            isLoading={isGoogleLoading}
+            disabled={isSubmitting}
+          />
 
-        <AuthDivider label="or continue with email" />
+          <AuthDivider label="or continue with email" />
+        </>}
 
         <form
           onSubmit={handleSubmit(onSubmit)}

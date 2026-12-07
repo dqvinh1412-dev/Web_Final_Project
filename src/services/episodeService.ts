@@ -33,6 +33,7 @@ interface TmdbResponse {
 
 const query = 'query ($id: Int!) { Media(id:$id,type:ANIME) { id idMal episodes status nextAiringEpisode { episode } } }'
 const requests = new Map<string, Promise<Metadata | null>>()
+let aniListCooldown = 0
 
 export function canLoadEpisodeMetadata(item?: MediaItem) {
   return Boolean(item?.kind === 'anime' && Object.hasOwn(mappings, item.id) &&
@@ -40,13 +41,37 @@ export function canLoadEpisodeMetadata(item?: MediaItem) {
 }
 
 async function readJson<T>(url: string, init?: RequestInit): Promise<T | null> {
+  const source = init ? 'AniList' : 'TMDB endpoint'
+  if (init && Date.now() < aniListCooldown) return null
   try {
     const response = await fetch(url, { ...init, signal: AbortSignal.timeout(5000) })
-    if (response.ok) return await response.json() as T
-  } catch {
-    // Keep the existing catalog usable through provider errors.
+    if (response.ok) {
+      const body = await response.json()
+      return body && typeof body === 'object' && !Array.isArray(body) ? body as T : null
+    }
+    if (init && response.status === 429) {
+      const header = response.headers.get('Retry-After')
+      const requested = header && (/^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now())
+      aniListCooldown = Date.now() + (typeof requested === 'number' && Number.isFinite(requested)
+        ? Math.max(1000, Math.min(900_000, requested)) : 30_000)
+    }
+    if (import.meta.env.DEV) console.warn('Metadata fallback', { provider: source, status: response.status })
+  } catch (error) {
+    if (import.meta.env.DEV) console.warn('Metadata fallback', {
+      provider: source, category: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'invalid_or_unavailable',
+    })
   }
   return null
+}
+
+function validDetails(value: unknown): value is ProviderDetails {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) return false
+  const row = value as ProviderDetails
+  return (row.title === undefined || typeof row.title === 'string') &&
+    (row.overview === undefined || typeof row.overview === 'string') &&
+    (row.runtime === undefined || (Number.isInteger(row.runtime) && row.runtime > 0)) &&
+    (row.airDate === undefined || (typeof row.airDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.airDate))) &&
+    (row.stillUrl === undefined || (typeof row.stillUrl === 'string' && /^https:\/\/image\.tmdb\.org\/t\/p\/w300\/[\w.-]+$/.test(row.stillUrl)))
 }
 
 async function load(item: MediaItem): Promise<Metadata | null> {
@@ -62,18 +87,26 @@ async function load(item: MediaItem): Promise<Metadata | null> {
   ])
 
   if (m.type === 'movie') {
-    return tmdb?.status === 'ok' && tmdb.movie ? { episodes: [], movie: tmdb.movie, tmdb: true } : null
+    return tmdb?.status === 'ok' && validDetails(tmdb.movie) ? { episodes: [], movie: tmdb.movie, tmdb: true } : null
   }
 
   const media = al?.data?.Media
   const identityMatches = media?.id === m.anilistId && media.idMal === m.malId
-  const details = new Map(tmdb?.status === 'ok' ? tmdb.episodes?.map(row => [row.number, row]) : [])
+  const totalEpisodes = identityMatches && typeof media.episodes === 'number' && Number.isSafeInteger(media.episodes) ? media.episodes : 0
+  const upcomingEpisode = identityMatches ? media.nextAiringEpisode?.episode : undefined
+  const next = typeof upcomingEpisode === 'number' && Number.isSafeInteger(upcomingEpisode) ? upcomingEpisode : undefined
+  const details = new Map<number, ProviderDetails>()
+  if (tmdb?.status === 'ok' && Array.isArray(tmdb.episodes)) {
+    for (const row of tmdb.episodes) {
+      if (validDetails(row) && Number.isInteger(row.number)) details.set(row.number, row)
+    }
+  }
   const first = (m.first ?? 1) + m.offset
   const last = (m.last ?? 0) + m.offset
   const firstAniList = item.id === 'jujutsu-kaisen-shibuya' ? 6 : 1
   const numbers = new Set(details.keys())
   if (identityMatches) {
-    const end = media.episodes ?? ((media.nextAiringEpisode?.episode ?? 0) - 1)
+    const end = totalEpisodes || (next ?? 1) - 1
     for (let relative = firstAniList; relative <= end && first + relative - firstAniList <= last; relative++) {
       numbers.add(first + relative - firstAniList)
     }
@@ -83,7 +116,6 @@ async function load(item: MediaItem): Promise<Metadata | null> {
       const row = details.get(number)
       const relative = number - first + firstAniList
       const date = row?.airDate
-      const next = identityMatches ? media.nextAiringEpisode?.episode : undefined
       const today = new Date().toISOString().slice(0, 10)
       const release = date ? date > today ? 'upcoming' : 'released'
         : identityMatches && (media.status === 'NOT_YET_RELEASED' || (next && relative >= next)) ? 'upcoming'
@@ -95,7 +127,8 @@ async function load(item: MediaItem): Promise<Metadata | null> {
       }
     })
   return episodes.length ? {
-    episodes, total: identityMatches && media.episodes ? Math.min(last - first + 1, media.episodes - firstAniList + 1) : undefined,
+    episodes, total: totalEpisodes >= firstAniList
+      ? Math.min(last - first + 1, totalEpisodes - firstAniList + 1) : undefined,
     tmdb: episodes.some(ep => details.has(ep.number)),
   } : null
 }
@@ -104,7 +137,7 @@ export function fetchEpisodeMetadata(item: MediaItem) {
   if (!canLoadEpisodeMetadata(item)) return Promise.resolve(null)
   const existing = requests.get(item.id)
   if (existing) return existing
-  const pending = load(item).finally(() => requests.delete(item.id))
+  const pending = load(item).catch(() => null).finally(() => requests.delete(item.id))
   requests.set(item.id, pending)
   return pending
 }

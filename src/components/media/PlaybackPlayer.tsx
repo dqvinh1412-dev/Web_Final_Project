@@ -17,6 +17,7 @@ function Session({ item, unit, onFullEnded }: Props) {
   const source = resolvePlayback(item, unit)
   const { mode, value, transport, link } = source
   const [error, setError] = useState(false)
+  const [restricted, setRestricted] = useState(false)
   const native = useRef<HTMLVideoElement>(null)
   const host = useRef<HTMLDivElement>(null)
   const ended = useRef(onFullEnded)
@@ -87,7 +88,11 @@ function Session({ item, unit, onFullEnded }: Props) {
               if (data === 2) pause()
               if (data === 0) finish()
             },
-            onError: fail,
+            onError: event => {
+              if (!live) return
+              setRestricted(event?.data === 101 || event?.data === 150)
+              fail()
+            },
           },
         })
         if (mode === 'full') timer = window.setInterval(tick, 3000)
@@ -111,7 +116,8 @@ function Session({ item, unit, onFullEnded }: Props) {
   }, [item, unit, mode, value, transport, error])
 
   if (error || !value) return <div role="status" className="grid h-full place-content-center gap-2 text-center text-sm">
-    {error ? 'Playback unavailable here.' : 'Video unavailable.'}
+    {restricted ? 'Playback unavailable here. The publisher restricts embedding.' : error
+      ? 'Playback unavailable here.' : mode === 'external' ? 'Watch at the official source.' : 'Video unavailable.'}
     {link && <a className="text-cyan-300 underline" target="_blank" rel="noreferrer" href={link}>Open official source</a>}
   </div>
   return transport === 'html5'

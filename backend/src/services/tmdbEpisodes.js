@@ -34,18 +34,30 @@ export async function loadTmdbEpisodes(id, { token = process.env.TMDB_READ_ACCES
   if (!mapping.tmdbId || mapping.status !== 'verified') return { status: 'unmapped' }
   if (!token?.trim()) return { status: 'unconfigured' }
   const path = mapping.type === 'movie' ? `movie/${mapping.tmdbId}` : `tv/${mapping.tmdbId}/season/${mapping.tmdbSeason}`
+  const started = Date.now()
+  const fallback = (status, http) => {
+    console.warn('Metadata fallback', { provider: 'TMDB', category: status, http, durationMs: Date.now() - started })
+    return { status }
+  }
   try {
     const response = await request('https://api.themoviedb.org/3/' + path + '?language=en-US', {
       headers: { Authorization: 'Bearer ' + token.trim(), Accept: 'application/json' },
       signal: AbortSignal.timeout(4000),
     })
-    if (response.status === 429) return { status: 'limited' }
-    if (response.status === 401 || response.status === 403) return { status: 'unauthorized' }
-    if (!response.ok) return { status: 'unavailable' }
-    const data = normalizeTmdb(await response.json(), mapping)
-    return data.movie || data.episodes?.length ? { status: 'ok', ...data } : { status: 'empty' }
-  } catch {
-    return { status: 'unavailable' }
+    if (response.status === 429) {
+      const header = response.headers.get('Retry-After')
+      const requested = header && (/^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now())
+      const delay = Number.isFinite(requested) ? Math.max(1000, Math.min(900_000, requested)) : 30_000
+      return { ...fallback('limited', 429), retryAfterMs: delay }
+    }
+    if (response.status === 401 || response.status === 403) return fallback('unauthorized', response.status)
+    if (!response.ok) return fallback('unavailable', response.status)
+    let payload
+    try { payload = await response.json() } catch { return fallback('invalid_response') }
+    const data = normalizeTmdb(payload, mapping)
+    return data.movie || data.episodes?.length ? { status: 'ok', ...data } : fallback('empty')
+  } catch (error) {
+    return fallback(error?.name === 'TimeoutError' ? 'timeout' : 'unavailable')
   }
 }
 
@@ -61,8 +73,8 @@ export function createEpisodeMetadataService({ load = loadTmdbEpisodes, now = Da
     if (existing) return existing
     if (now() < cooldownUntil || pending.size >= 4) return { status: 'limited' }
 
-    const request = Promise.resolve().then(() => load(id)).catch(() => ({ status: 'unavailable' })).then(result => {
-      if (result.status === 'limited') cooldownUntil = now() + 30_000
+    const request = Promise.resolve().then(() => load(id)).catch(() => ({ status: 'unavailable' })).then(({ retryAfterMs, ...result }) => {
+      if (result.status === 'limited') cooldownUntil = Math.max(cooldownUntil, now() + (retryAfterMs ?? 30_000))
       cache.set(id, { result, expires: now() + (result.status === 'ok' ? 60_000 : 10_000) })
       return result
     }).finally(() => pending.delete(id))

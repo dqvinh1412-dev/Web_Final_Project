@@ -13,7 +13,7 @@ interface YouTubeApi {
     events: {
       onReady(event: { target: YouTubePlayer }): void
       onStateChange(event: { data: number; target: YouTubePlayer }): void
-      onError(): void
+      onError(event?: { data: number }): void
     }
   }) => YouTubePlayer
 }
@@ -30,7 +30,10 @@ export function loadYouTube() {
     pending = new Promise<YouTubeApi>((resolve, reject) => {
       const script = document.createElement('script')
       const previous = window.onYouTubeIframeAPIReady
+      let settled = false
       function finish() {
+        if (settled) return
+        settled = true
         clearTimeout(timeout)
         window.onYouTubeIframeAPIReady = previous
         if (window.YT?.Player) resolve(window.YT)

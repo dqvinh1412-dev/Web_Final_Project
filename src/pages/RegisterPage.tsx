@@ -100,13 +100,15 @@ export function RegisterPage() {
 
         {errorBanner ? <AuthStatusBanner variant="error" message={errorBanner} /> : null}
 
-        <GoogleOAuthButton
-          onClick={handleGoogleSignIn}
-          isLoading={isGoogleLoading}
-          disabled={isSubmitting}
-        />
+        {isMockAuthMode() && <>
+          <GoogleOAuthButton
+            onClick={handleGoogleSignIn}
+            isLoading={isGoogleLoading}
+            disabled={isSubmitting}
+          />
 
-        <AuthDivider label="or register with email" />
+          <AuthDivider label="or register with email" />
+        </>}
 
         <form
           onSubmit={handleSubmit(onSubmit)}

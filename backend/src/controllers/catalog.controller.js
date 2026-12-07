@@ -1,6 +1,8 @@
 import { prisma } from '../lib/prisma.js'
 import { filterCatalog, findCatalogItem } from '../media/catalog.js'
 
+const watchlistStates = ['watching', 'plan_to_watch', 'completed', 'on_hold', 'dropped']
+
 export function listCatalog(req, res) {
   return res.json({ items: filterCatalog(req.query), catalogSource: 'repository' })
 }
@@ -53,10 +55,17 @@ export async function upsertWatchlistProgress(req, res, next) {
       inWatchlist = true,
       trackingStatus = 'watching',
       currentUnit = 1,
-      progressPercent = 55,
+      progressPercent = 0,
       badge = '1080p SUB',
       meta = 'Episode 1',
     } = req.body || {}
+    if (!findCatalogItem(mediaId)) return res.status(404).json({ message: 'Media item not found.' })
+    if (typeof inWatchlist !== 'boolean' || !watchlistStates.includes(trackingStatus) ||
+        !Number.isSafeInteger(currentUnit) || currentUnit < 1 || currentUnit > 99999 ||
+        !Number.isInteger(progressPercent) || progressPercent < 0 || progressPercent > 100 ||
+        typeof badge !== 'string' || badge.length > 48 || typeof meta !== 'string' || meta.length > 200) {
+      return res.status(400).json({ message: 'Invalid watchlist data.' })
+    }
 
     const record = await prisma.userWatchlistProgress.upsert({
       where: {
@@ -130,12 +139,12 @@ export async function listMediaComments(req, res, next) {
 export async function createMediaComment(req, res, next) {
   try {
     const { mediaId } = req.params
-    const content = String(req.body?.content || '').trim()
-    const unitLabel = String(req.body?.unitLabel || 'Episode 1').trim()
-    const isSpoiler = Boolean(req.body?.isSpoiler)
+    const { content: input, unitLabel: unit = 'Episode 1', isSpoiler = false } = req.body || {}
+    if (!findCatalogItem(mediaId)) return res.status(404).json({ message: 'Media item not found.' })
 
-    if (!content) {
-      return res.status(400).json({ message: 'Comment content cannot be empty.' })
+    if (typeof input !== 'string' || !input.trim() || input.length > 2000 ||
+        typeof unit !== 'string' || !unit.trim() || unit.length > 80 || typeof isSpoiler !== 'boolean') {
+      return res.status(400).json({ message: 'Invalid comment data.' })
     }
 
     const comment = await prisma.mediaComment.create({
@@ -143,8 +152,8 @@ export async function createMediaComment(req, res, next) {
         mediaId,
         userId: req.auth.userId,
         authorName: req.auth.fullName || 'Anime Explorer',
-        unitLabel,
-        content,
+        unitLabel: unit.trim(),
+        content: input.trim(),
         isSpoiler,
         likes: 1,
       },

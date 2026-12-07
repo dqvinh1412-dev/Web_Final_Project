@@ -1,12 +1,14 @@
 ﻿import jwt from 'jsonwebtoken'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'anime_sub_super_secret_jwt_key_2026'
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d'
+const jwtSecret = () => process.env.JWT_SECRET?.trim()
 
 /**
  * Ký JWT accessToken cho user sau khi đăng nhập thành công (CAP-2, CAP-6)
  */
 export function signAccessToken(user) {
+  const secret = jwtSecret()
+  if (!secret || secret.length < 32) throw Object.assign(new Error('Authentication unavailable.'), { status: 503 })
   return jwt.sign(
     {
       sub: user.id,
@@ -14,8 +16,8 @@ export function signAccessToken(user) {
       fullName: user.fullName,
       provider: user.provider,
     },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN },
+    secret,
+    { algorithm: 'HS256', expiresIn: JWT_EXPIRES_IN },
   )
 }
 
@@ -32,8 +34,11 @@ export function requireAuth(req, res, next) {
   }
 
   const token = authHeader.slice('Bearer '.length).trim()
+  const secret = jwtSecret()
+  if (!secret || secret.length < 32) return res.status(503).json({ message: 'Authentication unavailable.' })
   try {
-    const payload = jwt.verify(token, JWT_SECRET)
+    const payload = jwt.verify(token, secret, { algorithms: ['HS256'] })
+    if (typeof payload.sub !== 'string' || !payload.sub) throw new Error('Invalid session')
     req.auth = {
       userId: payload.sub,
       email: payload.email,

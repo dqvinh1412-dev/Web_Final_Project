@@ -1,5 +1,4 @@
 import bcrypt from 'bcryptjs'
-import crypto from 'node:crypto'
 import { prisma } from '../lib/prisma.js'
 import { signAccessToken } from '../middleware/auth.middleware.js'
 
@@ -120,37 +119,8 @@ export async function getCurrentUser(req, res, next) {
 /**
  * POST /auth/forgot-password (SPEC-user-auth CAP-5)
  */
-export async function requestPasswordReset(req, res, next) {
-  try {
-    const email = String(req.body?.email || '').trim().toLowerCase()
-    if (!email) {
-      return res.status(400).json({ message: 'Please enter your email address.' })
-    }
-
-    const user = await prisma.user.findUnique({ where: { email } })
-    let resetToken = `rst_${crypto.randomBytes(16).toString('hex')}`
-
-    if (user) {
-      await prisma.passwordResetToken.deleteMany({
-        where: { userId: user.id },
-      })
-      const record = await prisma.passwordResetToken.create({
-        data: {
-          token: resetToken,
-          userId: user.id,
-          expiresAt: new Date(Date.now() + 30 * 60 * 1000), // 30 phút
-        },
-      })
-      resetToken = record.token
-    }
-
-    return res.json({
-      message: `Check your inbox — if an account exists for ${email}, we've sent a password reset link.`,
-      resetToken,
-    })
-  } catch (err) {
-    return next(err)
-  }
+export function requestPasswordReset(_req, res) {
+  return res.status(503).json({ message: 'Password reset email delivery is unavailable.' })
 }
 
 /**
@@ -205,27 +175,6 @@ export async function resetPassword(req, res, next) {
  * GET /auth/google (SPEC-user-auth CAP-6)
  * Xử lý OAuth Redirect về SPA `/auth/callback?token=<accessToken>`
  */
-export async function googleOAuthRedirect(_req, res, next) {
-  try {
-    const googleEmail = 'google.explorer@wibu.dev'
-    let user = await prisma.user.findUnique({ where: { email: googleEmail } })
-
-    if (!user) {
-      const randomHash = await bcrypt.hash(crypto.randomUUID(), 10)
-      user = await prisma.user.create({
-        data: {
-          fullName: 'Khoa Google Explorer',
-          email: googleEmail,
-          passwordHash: randomHash,
-          provider: 'google',
-        },
-      })
-    }
-
-    const accessToken = signAccessToken(user)
-    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '')
-    return res.redirect(`${frontendUrl}/auth/callback?token=${encodeURIComponent(accessToken)}`)
-  } catch (err) {
-    return next(err)
-  }
+export function googleOAuthRedirect(_req, res) {
+  return res.status(503).json({ message: 'Google sign-in is not configured.' })
 }

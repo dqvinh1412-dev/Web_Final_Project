@@ -1,5 +1,7 @@
 # React + TypeScript + Vite
 
+YumeZone setup, Render checks, backend environment variables and database safety are documented in [Release configuration](docs/release-configuration.md).
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

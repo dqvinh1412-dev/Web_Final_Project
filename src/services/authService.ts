@@ -269,7 +269,7 @@ const mockAuthService: AuthService = {
 
 function getApiBaseUrl(): string {
   const base = import.meta.env.VITE_API_BASE_URL as string | undefined
-  return (base || 'http://localhost:8080/api').replace(/\/+$/, '')
+  return (base || 'http://localhost:4000').replace(/\/+$/, '').replace(/\/api$/, '')
 }
 
 async function requestJson<T>(
