@@ -19,6 +19,7 @@ Khi cần backend, mở terminal thứ hai trong `backend`, cài dependency bằ
 
 ## Release trên Render, sau khi được duyệt
 
+- GitHub Actions hiện chỉ chạy CI. Việc triển khai sẽ được cấu hình lại sau khi production được nghiệm thu. render.yaml vẫn mô tả Blueprint static site, nhưng không xác định Auto-Deploy của service đã tạo trong Render. Kiểm tra và quản lý Auto-Deploy riêng trong Render Dashboard.
 - Kiểm tra static service đang dùng root repo, build command theo `render.yaml`, output `dist`, SPA rewrite về `/index.html` và Node pin 22.16.0. Thiết lập `VITE_API_BASE_URL` trước khi build.
 - Blueprint hiện chỉ mô tả static site. Backend cần Web Service riêng có root `backend`, build `npm ci --include=dev && npm run db:generate`, start `npm start`, Node cùng phiên bản, health path `/health`. Health kiểm tra process Express, không xác nhận DB/provider.
 - Đặt `VITE_USE_MOCK_AUTH=false` lúc build frontend release, sau khi xác nhận origin, DB và JWT. Nếu JWT thiếu hoặc ngắn hơn 32 ký tự, register/login trả 503 trước bước truy cập DB. Google OAuth và cấp reset qua email vẫn cần tích hợp backend thật. Mock auth chỉ dùng cho demo local.
